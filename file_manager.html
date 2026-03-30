@@ -1,0 +1,394 @@
+{% extends "base.html" %}
+{% block title %}File Manager — ShopEase{% endblock %}
+
+{% block extra_css %}
+<style>
+.fm-wrap { max-width: 1200px; margin: 0 auto; padding: 0 24px 80px; }
+
+/* Quick action bar */
+.fm-actions {
+  display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 32px;
+  padding: 20px 24px; background: var(--surface);
+  border: 1px solid var(--border); border-radius: var(--radius);
+}
+.fm-actions h3 { width: 100%; font-family: var(--font-display); font-size: 16px; font-weight: 700; margin-bottom: 4px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; font-size: 12px; }
+
+/* Upload zone */
+.fm-upload-zone {
+  border: 2px dashed var(--border); border-radius: var(--radius);
+  padding: 36px 24px; text-align: center; cursor: pointer;
+  transition: var(--transition); background: var(--surface2);
+  margin-bottom: 24px;
+}
+.fm-upload-zone:hover, .fm-upload-zone.drag-over { border-color: var(--accent); background: rgba(255,107,53,0.04); }
+.fm-upload-zone i { font-size: 40px; color: var(--text-muted); display: block; margin-bottom: 12px; }
+.fm-upload-zone p { font-weight: 600; color: var(--text); margin-bottom: 4px; }
+.fm-upload-zone span { font-size: 13px; color: var(--text-muted); }
+
+/* File grid */
+.fm-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; }
+
+.fm-card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius); overflow: hidden;
+  transition: var(--transition);
+}
+.fm-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-lg); border-color: var(--accent); }
+
+.fm-card-header {
+  padding: 16px 18px 12px;
+  display: flex; align-items: flex-start; gap: 14px;
+  border-bottom: 1px solid var(--border);
+}
+.fm-icon { font-size: 28px; color: var(--accent); flex-shrink: 0; width: 44px; text-align: center; }
+.fm-name { font-weight: 700; font-size: 15px; word-break: break-all; margin-bottom: 4px; }
+.fm-meta { font-size: 12px; color: var(--text-muted); display: flex; gap: 12px; flex-wrap: wrap; }
+.fm-meta span { display: flex; align-items: center; gap: 4px; }
+
+.fm-card-body { padding: 14px 18px; background: var(--surface2); font-size: 12px; font-family: monospace; color: var(--text-muted); max-height: 80px; overflow: hidden; line-height: 1.5; white-space: pre-wrap; word-break: break-all; position: relative; }
+.fm-card-body::after { content: ""; position: absolute; bottom: 0; left: 0; right: 0; height: 30px; background: linear-gradient(transparent, var(--surface2)); }
+
+.fm-card-actions { padding: 12px 18px; display: flex; gap: 6px; flex-wrap: wrap; }
+.fm-btn {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 6px 12px; border-radius: 8px;
+  font-size: 12px; font-weight: 600;
+  transition: var(--transition); text-decoration: none; border: none; cursor: pointer;
+  font-family: var(--font-body);
+}
+.fm-btn-view   { background: rgba(99,102,241,0.1); color: #6366f1; }
+.fm-btn-edit   { background: rgba(245,158,11,0.1); color: #d97706; }
+.fm-btn-dl     { background: rgba(16,185,129,0.1); color: #059669; }
+.fm-btn-import { background: rgba(255,107,53,0.1); color: var(--accent); }
+.fm-btn-del    { background: rgba(239,68,68,0.1); color: #dc2626; }
+.fm-btn-dup    { background: rgba(107,114,128,0.1); color: #6b7280; }
+.fm-btn:hover { filter: brightness(0.9); transform: scale(1.03); }
+
+/* Create form */
+.fm-create-form {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 24px; margin-bottom: 24px;
+  display: none;
+}
+.fm-create-form.open { display: block; animation: fadeSlide 0.2s ease; }
+.fm-create-form textarea {
+  width: 100%; min-height: 120px; padding: 12px;
+  border: 1.5px solid var(--border); border-radius: 8px;
+  font-size: 13px; font-family: monospace; resize: vertical;
+  background: var(--surface2); color: var(--text); outline: none;
+}
+.fm-create-form textarea:focus { border-color: var(--accent); }
+
+/* Rename modal */
+.modal-overlay {
+  display: none; position: fixed; inset: 0;
+  background: rgba(0,0,0,0.5); backdrop-filter: blur(4px);
+  z-index: 2000; align-items: center; justify-content: center;
+}
+.modal-overlay.open { display: flex; }
+.modal-box {
+  background: var(--surface); border-radius: var(--radius);
+  padding: 32px; width: 100%; max-width: 420px;
+  box-shadow: var(--shadow-lg); animation: fadeSlide 0.2s ease;
+}
+.modal-box h3 { font-family: var(--font-display); font-size: 20px; font-weight: 800; margin-bottom: 16px; }
+
+/* Empty state */
+.fm-empty { text-align: center; padding: 80px 24px; color: var(--text-muted); }
+.fm-empty i { font-size: 64px; margin-bottom: 20px; opacity: 0.25; display: block; }
+.fm-empty h3 { font-size: 22px; color: var(--text); margin-bottom: 8px; }
+
+/* Format guide */
+.format-guide { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 24px; margin-bottom: 24px; }
+.format-guide h4 { font-weight: 700; margin-bottom: 12px; display: flex; align-items: center; gap: 8px; }
+.format-guide pre { background: var(--surface2); padding: 14px; border-radius: 8px; font-size: 12px; overflow-x: auto; margin: 8px 0 16px; border-left: 3px solid var(--accent); line-height: 1.6; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h1>📁 File <span class="accent">Manager</span></h1>
+  <p>Upload, create, edit and manage .txt files — import products, export reports</p>
+</div>
+
+<div class="fm-wrap">
+
+  <!-- Quick Export Actions -->
+  <div class="fm-actions">
+    <h3><i class="fa fa-download"></i> Quick Exports</h3>
+    <a href="/files/export-products" class="btn-primary" style="border-radius:10px;padding:10px 18px;font-size:13px;">
+      <i class="fa fa-box"></i> Export Products (.txt)
+    </a>
+    <a href="/files/export-orders" class="btn-primary" style="border-radius:10px;padding:10px 18px;font-size:13px;background:var(--accent2);">
+      <i class="fa fa-receipt"></i> Export Orders (.txt)
+    </a>
+    <a href="/files/export-users" class="btn-outline dark" style="border-radius:10px;padding:10px 18px;font-size:13px;">
+      <i class="fa fa-users"></i> Export Users (.txt)
+    </a>
+    <button class="btn-outline dark" onclick="toggleCreate()" style="border-radius:10px;padding:10px 18px;font-size:13px;">
+      <i class="fa fa-plus"></i> Create New File
+    </button>
+  </div>
+
+  <!-- Create New File -->
+  <div class="fm-create-form" id="createForm">
+    <h3 style="font-family:var(--font-display);font-size:18px;font-weight:800;margin-bottom:16px;">
+      <i class="fa fa-file-pen"></i> Create New .txt File
+    </h3>
+    <form method="POST" action="/files/create">
+      <div class="form-group" style="margin-bottom:12px;">
+        <label>File Name</label>
+        <input type="text" name="filename" required placeholder="e.g. my_notes or products_batch" style="font-family:monospace;"/>
+        <small style="color:var(--text-muted);font-size:12px;">.txt extension will be added automatically</small>
+      </div>
+      <div class="form-group" style="margin-bottom:16px;">
+        <label>Content (optional)</label>
+        <textarea name="content" placeholder="Type file content here…"></textarea>
+      </div>
+      <div style="display:flex;gap:10px;">
+        <button type="submit" class="btn-primary" style="border-radius:10px;">
+          <i class="fa fa-save"></i> Create File
+        </button>
+        <button type="button" class="btn-outline dark" onclick="toggleCreate()" style="border-radius:10px;">Cancel</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Upload Zone -->
+  <div class="fm-upload-zone" id="fmUploadZone" onclick="document.getElementById('fmFileInput').click()">
+    <i class="fa fa-cloud-arrow-up"></i>
+    <p>Click to upload .txt files, or drag &amp; drop here</p>
+    <span>Multiple files supported · Only .txt format accepted</span>
+    <div id="uploadPreview" style="margin-top:10px;font-size:13px;color:var(--accent);display:none;"></div>
+  </div>
+  <form method="POST" action="/files/upload" enctype="multipart/form-data" id="uploadForm">
+    <input type="file" id="fmFileInput" name="txtfiles" accept=".txt" multiple
+           onchange="handleFileSelect(this)" style="display:none"/>
+    <div id="uploadReady" style="display:none;text-align:center;margin:-16px 0 24px;">
+      <button type="submit" class="btn-primary" style="border-radius:10px;">
+        <i class="fa fa-upload"></i> Upload Selected Files
+      </button>
+      <button type="button" onclick="cancelUpload()" class="btn-outline dark" style="border-radius:10px;margin-left:8px;">Cancel</button>
+    </div>
+  </form>
+
+  <!-- Format Guide -->
+  <div class="format-guide">
+    <h4><i class="fa fa-circle-info" style="color:var(--accent);"></i> Product Import Format</h4>
+    <p style="font-size:13px;color:var(--text-muted);margin-bottom:8px;">
+      Upload a .txt file in one of these formats, then click <strong>Import Products</strong> on the file card to bulk-add products.
+    </p>
+    <strong style="font-size:13px;">Format A — Pipe separated (one per line):</strong>
+    <pre>Name | Price | Original | Category | Description | Stock | Rating
+Wireless Mouse | 499 | 999 | Electronics | Compact optical mouse | 50 | 4.3
+Summer Dress | 799 | 1499 | Fashion | Floral print, light cotton | 80 | 4.5
+Coffee Maker | 2999 | 4999 | Home & Kitchen | 12-cup drip coffee maker | 20 | 4.7</pre>
+    <strong style="font-size:13px;">Format B — Key:value blocks (blank line between products):</strong>
+    <pre>name: Mechanical Keyboard
+price: 2499
+original_price: 3999
+category: Electronics
+description: RGB backlit, tactile switches, USB-C
+stock: 30
+rating: 4.6
+
+name: Canvas Sneakers
+price: 699
+original_price: 1199
+category: Fashion
+description: Lightweight, breathable, unisex
+stock: 100
+rating: 4.2</pre>
+    <p style="font-size:12px;color:var(--text-muted);">
+      <i class="fa fa-lightbulb" style="color:var(--warning);"></i>
+      Lines starting with <code>#</code> are treated as comments and ignored.
+      Category must be one of: <strong>Electronics</strong>, <strong>Fashion</strong>, <strong>Home &amp; Kitchen</strong>.
+    </p>
+  </div>
+
+  <!-- File List -->
+  {% if files %}
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;">
+    <h2 style="font-family:var(--font-display);font-size:22px;font-weight:800;">
+      <i class="fa fa-folder-open" style="color:var(--accent);"></i>
+      Saved Files <span style="font-size:16px;color:var(--text-muted);font-weight:400;">({{ files|length }})</span>
+    </h2>
+    <input type="text" id="fmSearch" placeholder="Search files…" oninput="filterFiles(this.value)"
+           style="padding:8px 14px;border:1.5px solid var(--border);border-radius:8px;font-size:13px;width:220px;font-family:var(--font-body);background:var(--surface);color:var(--text);outline:none;"/>
+  </div>
+  <div class="fm-grid" id="fmGrid">
+    {% for f in files %}
+    <div class="fm-card" data-name="{{ f.name|lower }}">
+      <div class="fm-card-header">
+        <span class="fm-icon">
+          {% if 'product' in f.name %}<i class="fa fa-box"></i>
+          {% elif 'order' in f.name %}<i class="fa fa-receipt"></i>
+          {% elif 'user' in f.name %}<i class="fa fa-users"></i>
+          {% else %}<i class="fa fa-file-lines"></i>{% endif %}
+        </span>
+        <div style="flex:1;min-width:0;">
+          <div class="fm-name">{{ f.name }}</div>
+          <div class="fm-meta">
+            <span><i class="fa fa-weight-hanging"></i> {{ f.size_kb }} KB</span>
+            <span><i class="fa fa-list-ol"></i> {{ f.lines }} lines</span>
+            <span><i class="fa fa-clock"></i> {{ f.modified }}</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Content preview -->
+      <div class="fm-card-body" id="preview-{{ loop.index }}">
+        Loading preview…
+      </div>
+
+      <!-- Action buttons -->
+      <div class="fm-card-actions">
+        <a href="/files/view/{{ f.name }}" class="fm-btn fm-btn-view">
+          <i class="fa fa-eye"></i> View
+        </a>
+        <a href="/files/edit/{{ f.name }}" class="fm-btn fm-btn-edit">
+          <i class="fa fa-pen"></i> Edit
+        </a>
+        <a href="/files/download/{{ f.name }}" class="fm-btn fm-btn-dl">
+          <i class="fa fa-download"></i> Download
+        </a>
+        <form method="POST" action="/files/import-products/{{ f.name }}" style="display:inline;"
+              onsubmit="return confirm('Import products from {{ f.name }}? This will add to your existing products.')">
+          <button type="submit" class="fm-btn fm-btn-import">
+            <i class="fa fa-file-import"></i> Import
+          </button>
+        </form>
+      </div>
+      <div class="fm-card-actions" style="padding-top:0;border-top:1px solid var(--border);">
+        <form method="POST" action="/files/duplicate/{{ f.name }}" style="display:inline;">
+          <button type="submit" class="fm-btn fm-btn-dup"><i class="fa fa-copy"></i> Copy</button>
+        </form>
+        <button class="fm-btn fm-btn-edit" onclick="openRename('{{ f.name }}')">
+          <i class="fa fa-tag"></i> Rename
+        </button>
+        <form method="POST" action="/files/delete/{{ f.name }}" style="display:inline;"
+              onsubmit="return confirm('Delete {{ f.name }}? This cannot be undone.')">
+          <button type="submit" class="fm-btn fm-btn-del"><i class="fa fa-trash"></i> Delete</button>
+        </form>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="fm-empty">
+    <i class="fa fa-folder-open"></i>
+    <h3>No .txt files yet</h3>
+    <p>Upload files above, create a new one, or export your products/orders as .txt files to get started.</p>
+  </div>
+  {% endif %}
+</div>
+
+<!-- Rename Modal -->
+<div class="modal-overlay" id="renameModal">
+  <div class="modal-box">
+    <h3><i class="fa fa-tag" style="color:var(--accent);margin-right:8px;"></i>Rename File</h3>
+    <p style="font-size:14px;color:var(--text-muted);margin-bottom:16px;">
+      Renaming: <strong id="renameOld"></strong>
+    </p>
+    <form method="POST" id="renameForm">
+      <div class="form-group" style="margin-bottom:16px;">
+        <label>New File Name</label>
+        <input type="text" name="new_name" id="renameInput" required placeholder="new_name.txt"/>
+      </div>
+      <div style="display:flex;gap:10px;">
+        <button type="submit" class="btn-primary" style="border-radius:10px;"><i class="fa fa-check"></i> Rename</button>
+        <button type="button" onclick="closeRename()" class="btn-outline dark" style="border-radius:10px;">Cancel</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+/* Toggle create form */
+function toggleCreate() {
+  const f = document.getElementById("createForm");
+  f.classList.toggle("open");
+  if (f.classList.contains("open")) f.querySelector("input").focus();
+}
+
+/* File input preview */
+function handleFileSelect(input) {
+  const preview = document.getElementById("uploadPreview");
+  const ready   = document.getElementById("uploadReady");
+  if (!input.files.length) { preview.style.display = "none"; ready.style.display = "none"; return; }
+  const names = Array.from(input.files).map(f => `<span style="background:rgba(255,107,53,0.1);padding:2px 8px;border-radius:4px;">${f.name}</span>`).join(" ");
+  preview.innerHTML = `<i class="fa fa-check-circle" style="color:var(--success);margin-right:6px;"></i> Ready to upload: ${names}`;
+  preview.style.display = "block";
+  ready.style.display   = "block";
+}
+
+function cancelUpload() {
+  document.getElementById("fmFileInput").value = "";
+  document.getElementById("uploadPreview").style.display = "none";
+  document.getElementById("uploadReady").style.display   = "none";
+}
+
+/* Drag & Drop upload */
+const zone = document.getElementById("fmUploadZone");
+zone.addEventListener("dragover",  e => { e.preventDefault(); zone.classList.add("drag-over"); });
+zone.addEventListener("dragleave", () => zone.classList.remove("drag-over"));
+zone.addEventListener("drop", e => {
+  e.preventDefault(); zone.classList.remove("drag-over");
+  const input = document.getElementById("fmFileInput");
+  const dt    = e.dataTransfer;
+  // Filter only .txt files
+  const txt = Array.from(dt.files).filter(f => f.name.endsWith(".txt"));
+  if (!txt.length) { showToast('<i class="fa fa-warning"></i> <span>Only .txt files allowed!</span>'); return; }
+  const transfer = new DataTransfer();
+  txt.forEach(f => transfer.items.add(f));
+  input.files = transfer.files;
+  handleFileSelect(input);
+});
+
+/* Load file previews */
+document.querySelectorAll(".fm-card").forEach(card => {
+  const idx  = card.querySelector("[id^='preview-']")?.id?.split("-")[1];
+  const name = card.dataset.name;
+  if (!idx || !name) return;
+  fetch(`/files/view/${card.querySelector(".fm-name").textContent}`)
+    .then(r => r.text())
+    .then(html => {
+      // Extract content from rendered page — simpler: just fetch raw
+    });
+});
+
+// Better: direct text fetch via API
+document.querySelectorAll("[id^='preview-']").forEach(el => {
+  const card = el.closest(".fm-card");
+  const fname = card?.querySelector(".fm-name")?.textContent?.trim();
+  if (!fname) return;
+  fetch(`/files/download/${fname}`)
+    .then(r => r.text())
+    .then(txt => { el.textContent = txt.slice(0, 200) + (txt.length > 200 ? "…" : ""); })
+    .catch(() => { el.textContent = "(preview unavailable)"; });
+});
+
+/* Filter files */
+function filterFiles(q) {
+  document.querySelectorAll("#fmGrid .fm-card").forEach(card => {
+    card.style.display = card.dataset.name.includes(q.toLowerCase()) ? "" : "none";
+  });
+}
+
+/* Rename modal */
+function openRename(fname) {
+  document.getElementById("renameOld").textContent = fname;
+  document.getElementById("renameInput").value = fname;
+  document.getElementById("renameForm").action = `/files/rename/${fname}`;
+  document.getElementById("renameModal").classList.add("open");
+  setTimeout(() => document.getElementById("renameInput").select(), 50);
+}
+function closeRename() { document.getElementById("renameModal").classList.remove("open"); }
+document.getElementById("renameModal").addEventListener("click", e => {
+  if (e.target === e.currentTarget) closeRename();
+});
+</script>
+{% endblock %}

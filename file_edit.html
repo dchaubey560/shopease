@@ -1,0 +1,280 @@
+{% extends "base.html" %}
+{% block title %}Edit {{ filename }} — ShopEase{% endblock %}
+
+{% block extra_css %}
+<style>
+.fe-wrap { max-width: 1100px; margin: 0 auto; padding: 0 24px 80px; }
+
+.fe-header {
+  display: flex; align-items: center; gap: 16px; flex-wrap: wrap;
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 20px 24px; margin-bottom: 20px;
+}
+.fe-title { font-family: var(--font-display); font-size: 20px; font-weight: 800; }
+.fe-header-actions { margin-left: auto; display: flex; gap: 8px; }
+
+.fe-toolbar {
+  display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+  background: #1a1a2e; border-radius: 10px 10px 0 0;
+  padding: 10px 16px; border-bottom: 1px solid rgba(255,255,255,0.08);
+}
+.fe-tool-btn {
+  padding: 5px 12px; border-radius: 6px; font-size: 12px; font-weight: 600;
+  background: rgba(255,255,255,0.08); color: rgba(255,255,255,0.7);
+  border: 1px solid rgba(255,255,255,0.1); cursor: pointer;
+  transition: all 0.2s; font-family: var(--font-body);
+}
+.fe-tool-btn:hover { background: var(--accent); color: white; border-color: var(--accent); }
+.fe-sep { width: 1px; background: rgba(255,255,255,0.1); height: 22px; margin: 0 4px; }
+.fe-stats { margin-left: auto; font-size: 12px; color: rgba(255,255,255,0.35); display: flex; gap: 12px; }
+
+/* Editor area */
+.fe-editor-wrap {
+  display: flex; background: #1a1a2e;
+  border-radius: 0 0 12px 12px; overflow: hidden;
+  border: 1px solid var(--border); border-top: none;
+}
+.fe-line-nums {
+  padding: 20px 0; min-width: 52px; text-align: right;
+  background: rgba(255,255,255,0.03); border-right: 1px solid rgba(255,255,255,0.06);
+  color: rgba(255,255,255,0.2); font-size: 12px;
+  font-family: monospace; line-height: 1.7; user-select: none;
+  overflow: hidden; flex-shrink: 0;
+}
+.fe-line-nums span { display: block; padding: 0 10px; }
+
+#editorArea {
+  flex: 1; padding: 20px; min-height: 60vh; max-height: 80vh;
+  background: transparent; color: #e8e8f0;
+  font-family: 'Courier New', monospace; font-size: 13.5px;
+  line-height: 1.7; border: none; outline: none; resize: none;
+  tab-size: 2; white-space: pre; overflow-wrap: normal; overflow-x: auto;
+  overflow-y: auto;
+}
+#editorArea::selection { background: rgba(255,107,53,0.4); }
+
+/* Search & replace bar */
+.fe-find-bar {
+  background: #1a1a2e; border-top: 1px solid rgba(255,255,255,0.08);
+  padding: 10px 16px; display: none; align-items: center; gap: 8px; flex-wrap: wrap;
+  border-radius: 0 0 12px 12px;
+}
+.fe-find-bar.open { display: flex; }
+.fe-find-input {
+  padding: 6px 12px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.15);
+  background: rgba(255,255,255,0.06); color: white; font-size: 13px;
+  font-family: monospace; outline: none; min-width: 180px;
+}
+.fe-find-input:focus { border-color: var(--accent); }
+
+/* Unsaved indicator */
+.unsaved-dot {
+  width: 8px; height: 8px; border-radius: 50%;
+  background: var(--accent); display: none; margin-left: 8px;
+  animation: pulse 1.5s ease-in-out infinite;
+}
+@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.4} }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <nav class="breadcrumb">
+    <a href="/files">File Manager</a> ›
+    <a href="/files/view/{{ filename }}">{{ filename }}</a> › Edit
+  </nav>
+</div>
+
+<div class="fe-wrap">
+  <!-- Header -->
+  <div class="fe-header">
+    <i class="fa fa-file-pen" style="font-size:28px;color:var(--accent);"></i>
+    <div>
+      <div class="fe-title">
+        {{ filename }}
+        <span class="unsaved-dot" id="unsavedDot" title="Unsaved changes"></span>
+      </div>
+      <div style="font-size:13px;color:var(--text-muted);">Editing in browser · Changes are auto-validated before save</div>
+    </div>
+    <div class="fe-header-actions">
+      <button onclick="document.getElementById('editForm').submit()" class="btn-primary" style="border-radius:10px;padding:10px 20px;font-size:13px;">
+        <i class="fa fa-save"></i> Save File
+      </button>
+      <a href="/files/view/{{ filename }}" class="btn-outline dark" style="border-radius:10px;padding:10px 16px;font-size:13px;">
+        <i class="fa fa-times"></i> Cancel
+      </a>
+    </div>
+  </div>
+
+  <!-- Toolbar -->
+  <div class="fe-toolbar">
+    <button class="fe-tool-btn" onclick="insertTemplate('pipe')"><i class="fa fa-table"></i> Pipe Format</button>
+    <button class="fe-tool-btn" onclick="insertTemplate('kv')"><i class="fa fa-key"></i> Key:Value</button>
+    <div class="fe-sep"></div>
+    <button class="fe-tool-btn" onclick="insertLine('# ')"><i class="fa fa-hash"></i> Comment</button>
+    <button class="fe-tool-btn" onclick="insertLine('─'.repeat(60))"><i class="fa fa-minus"></i> Divider</button>
+    <div class="fe-sep"></div>
+    <button class="fe-tool-btn" onclick="toggleFind()"><i class="fa fa-magnifying-glass"></i> Find</button>
+    <button class="fe-tool-btn" onclick="selectAll()"><i class="fa fa-check-double"></i> Select All</button>
+    <button class="fe-tool-btn" onclick="clearEditor()" style="color:#f87171;border-color:rgba(248,113,113,0.3)"><i class="fa fa-trash"></i> Clear</button>
+    <div class="fe-stats">
+      <span id="edLines">0 lines</span>
+      <span id="edChars">0 chars</span>
+    </div>
+  </div>
+
+  <!-- Editor -->
+  <form method="POST" action="/files/edit/{{ filename }}" id="editForm">
+    <div class="fe-editor-wrap">
+      <div class="fe-line-nums" id="edLineNums"></div>
+      <textarea id="editorArea" name="content" spellcheck="false"
+                oninput="onEditorChange()" onscroll="syncScroll()" onkeydown="handleTab(event)">{{ content }}</textarea>
+    </div>
+
+    <!-- Find bar -->
+    <div class="fe-find-bar" id="findBar">
+      <i class="fa fa-magnifying-glass" style="color:rgba(255,255,255,0.4);"></i>
+      <input class="fe-find-input" id="findInput" placeholder="Find…" oninput="findInEditor()"/>
+      <input class="fe-find-input" id="replaceInput" placeholder="Replace with…" style="min-width:150px;"/>
+      <button type="button" class="fe-tool-btn" onclick="replaceInEditor()">Replace All</button>
+      <span id="findStatus" style="font-size:12px;color:rgba(255,255,255,0.4);"></span>
+      <button type="button" class="fe-tool-btn" onclick="toggleFind()" style="margin-left:auto;">✕ Close</button>
+    </div>
+  </form>
+
+  <!-- Keyboard shortcuts hint -->
+  <div style="margin-top:10px;font-size:12px;color:var(--text-muted);display:flex;gap:20px;flex-wrap:wrap;">
+    <span><kbd style="background:var(--surface2);padding:2px 6px;border-radius:4px;border:1px solid var(--border);">Tab</kbd> Indent</span>
+    <span><kbd style="background:var(--surface2);padding:2px 6px;border-radius:4px;border:1px solid var(--border);">Ctrl+S</kbd> Save</span>
+    <span><kbd style="background:var(--surface2);padding:2px 6px;border-radius:4px;border:1px solid var(--border);">Ctrl+F</kbd> Find</span>
+    <span><kbd style="background:var(--surface2);padding:2px 6px;border-radius:4px;border:1px solid var(--border);">Ctrl+A</kbd> Select All</span>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+const editor = document.getElementById("editorArea");
+const lineNums = document.getElementById("edLineNums");
+let lastSaved = editor.value;
+
+function updateStats() {
+  const lines = editor.value.split("\n");
+  document.getElementById("edLines").textContent = lines.length + " lines";
+  document.getElementById("edChars").textContent = editor.value.length + " chars";
+
+  // Update line numbers
+  lineNums.innerHTML = lines.map((_, i) => `<span>${i + 1}</span>`).join("");
+}
+
+function onEditorChange() {
+  updateStats();
+  const dot = document.getElementById("unsavedDot");
+  dot.style.display = editor.value !== lastSaved ? "inline-block" : "none";
+}
+
+function syncScroll() {
+  lineNums.scrollTop = editor.scrollTop;
+}
+
+function handleTab(e) {
+  if (e.key === "Tab") {
+    e.preventDefault();
+    const start = editor.selectionStart, end = editor.selectionEnd;
+    editor.value = editor.value.slice(0, start) + "  " + editor.value.slice(end);
+    editor.selectionStart = editor.selectionEnd = start + 2;
+    onEditorChange();
+  }
+}
+
+// Keyboard shortcuts
+document.addEventListener("keydown", e => {
+  if ((e.ctrlKey || e.metaKey) && e.key === "s") {
+    e.preventDefault();
+    lastSaved = editor.value;
+    document.getElementById("unsavedDot").style.display = "none";
+    document.getElementById("editForm").submit();
+  }
+  if ((e.ctrlKey || e.metaKey) && e.key === "f") {
+    e.preventDefault(); toggleFind();
+  }
+});
+
+/* Templates */
+function insertTemplate(type) {
+  let text = "";
+  if (type === "pipe") {
+    text = `# Product list — pipe separated
+# Name | Price | Original | Category | Description | Stock | Rating
+Product Name | 999 | 1999 | Electronics | Short description here | 50 | 4.5
+`;
+  } else {
+    text = `name: Product Name
+price: 999
+original_price: 1999
+category: Electronics
+description: Short description here
+stock: 50
+rating: 4.5
+
+`;
+  }
+  const pos = editor.selectionStart;
+  editor.value = editor.value.slice(0, pos) + text + editor.value.slice(pos);
+  editor.selectionStart = editor.selectionEnd = pos + text.length;
+  onEditorChange(); editor.focus();
+}
+
+function insertLine(text) {
+  const pos = editor.selectionStart;
+  const nl  = editor.value[pos - 1] === "\n" || pos === 0 ? "" : "\n";
+  const ins = nl + text + "\n";
+  editor.value = editor.value.slice(0, pos) + ins + editor.value.slice(pos);
+  editor.selectionStart = editor.selectionEnd = pos + ins.length;
+  onEditorChange(); editor.focus();
+}
+
+function selectAll() { editor.select(); }
+
+function clearEditor() {
+  if (!confirm("Clear all content? This cannot be undone until you save.")) return;
+  editor.value = ""; onEditorChange(); editor.focus();
+}
+
+/* Find / Replace */
+function toggleFind() {
+  const bar = document.getElementById("findBar");
+  bar.classList.toggle("open");
+  if (bar.classList.contains("open")) document.getElementById("findInput").focus();
+}
+
+function findInEditor() {
+  const q = document.getElementById("findInput").value;
+  const status = document.getElementById("findStatus");
+  if (!q) { status.textContent = ""; return; }
+  const matches = (editor.value.match(new RegExp(q.replace(/[.*+?^${}()|[\]\\]/g,"\\$&"), "gi")) || []).length;
+  status.textContent = matches + " match" + (matches !== 1 ? "es" : "");
+}
+
+function replaceInEditor() {
+  const find = document.getElementById("findInput").value;
+  const repl = document.getElementById("replaceInput").value;
+  if (!find) return;
+  const rx = new RegExp(find.replace(/[.*+?^${}()|[\]\\]/g,"\\$&"), "gi");
+  const count = (editor.value.match(rx) || []).length;
+  editor.value = editor.value.replace(rx, repl);
+  onEditorChange();
+  showToast(`<i class="fa fa-check"></i> <span>Replaced ${count} occurrence${count !== 1 ? "s" : ""}.</span>`);
+}
+
+// Warn on leaving with unsaved changes
+window.addEventListener("beforeunload", e => {
+  if (editor.value !== lastSaved) {
+    e.preventDefault(); e.returnValue = "";
+  }
+});
+
+// Init
+updateStats();
+</script>
+{% endblock %}

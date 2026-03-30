@@ -1,0 +1,122 @@
+[
+  {
+    "id": "P001",
+    "name": "Wireless Earbuds Pro",
+    "price": 1499,
+    "original_price": 2999,
+    "category": "Electronics",
+    "description": "Crystal-clear sound, 24hr battery, noise cancellation.",
+    "image": "https://images.unsplash.com/photo-1590658268037-6bf12165a8df?w=400",
+    "stock": 30,
+    "rating": 4.5,
+    "reviews": 128
+  },
+  {
+    "id": "P002",
+    "name": "Slim Laptop Backpack",
+    "price": 899,
+    "original_price": 1499,
+    "category": "Fashion",
+    "description": "Water-resistant, USB charging port, fits 15.6\" laptops.",
+    "image": "https://images.unsplash.com/photo-1553062407-98eeb64c6a62?w=400",
+    "stock": 45,
+    "rating": 4.3,
+    "reviews": 87
+  },
+  {
+    "id": "P003",
+    "name": "Smart LED Desk Lamp",
+    "price": 649,
+    "original_price": 999,
+    "category": "Home & Kitchen",
+    "description": "Touch control, 5 brightness levels, USB charging port.",
+    "image": "https://images.unsplash.com/photo-1534073828943-f801091bb18c?w=400",
+    "stock": 20,
+    "rating": 4.6,
+    "reviews": 54
+  },
+  {
+    "id": "P004",
+    "name": "Running Sneakers",
+    "price": 1999,
+    "original_price": 3499,
+    "category": "Fashion",
+    "description": "Lightweight foam sole, breathable mesh, anti-slip grip.",
+    "image": "https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=400",
+    "stock": 60,
+    "rating": 4.7,
+    "reviews": 210
+  },
+  {
+    "id": "P005",
+    "name": "Stainless Steel Mixer",
+    "price": 2499,
+    "original_price": 3999,
+    "category": "Home & Kitchen",
+    "description": "700W motor, 3-speed settings, 1.5L jar included.",
+    "image": "https://images.unsplash.com/photo-1585515320310-259814833e62?w=400",
+    "stock": 15,
+    "rating": 4.4,
+    "reviews": 66
+  },
+  {
+    "id": "P006",
+    "name": "Smartphone 5G",
+    "price": 12999,
+    "original_price": 18999,
+    "category": "Electronics",
+    "description": "6.5\" AMOLED, 108MP camera, 5000mAh battery, 128GB.",
+    "image": "https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?w=400",
+    "stock": 25,
+    "rating": 4.8,
+    "reviews": 342
+  },
+  {
+    "id": "P007",
+    "name": "Cotton Casual T-Shirt",
+    "price": 349,
+    "original_price": 599,
+    "category": "Fashion",
+    "description": "100% premium cotton, available in 8 colours, unisex fit.",
+    "image": "https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?w=400",
+    "stock": 100,
+    "rating": 4.2,
+    "reviews": 175
+  },
+  {
+    "id": "P008",
+    "name": "Wooden Bookshelf",
+    "price": 3499,
+    "original_price": 5499,
+    "category": "Home & Kitchen",
+    "description": "5-tier solid wood, easy assembly, holds up to 50kg.",
+    "image": "https://images.unsplash.com/photo-1555041469-a586c61ea9bc?w=400",
+    "stock": 10,
+    "rating": 4.5,
+    "reviews": 43
+  },
+  {
+    "id": "P009",
+    "name": "Bluetooth Speaker",
+    "price": 1299,
+    "original_price": 2199,
+    "category": "Electronics",
+    "description": "360\u00b0 sound, IPX7 waterproof, 12hr playtime.",
+    "image": "https://images.unsplash.com/photo-1608043152269-423dbba4e7e1?w=400",
+    "stock": 35,
+    "rating": 4.6,
+    "reviews": 99
+  },
+  {
+    "id": "P010",
+    "name": "Leather Handbag",
+    "price": 2199,
+    "original_price": 3799,
+    "category": "Fashion",
+    "description": "Genuine leather, spacious compartments, detachable strap.",
+    "image": "https://images.unsplash.com/photo-1548036328-c9fa89d128fa?w=400",
+    "stock": 22,
+    "rating": 4.4,
+    "reviews": 61
+  }
+]

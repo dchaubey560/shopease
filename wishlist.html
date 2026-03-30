@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}My Wishlist — ShopEase{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h1>My <span class="accent">Wishlist</span></h1>
+  <p>Items you've saved for later</p>
+</div>
+
+<div id="wishlistContainer" style="max-width:1400px;margin:0 auto;padding:0 24px 80px;">
+  <div id="wishlistEmpty" class="wishlist-empty" style="display:none;">
+    <i class="fa fa-heart"></i>
+    <h3>Your wishlist is empty</h3>
+    <p style="margin:8px 0 24px;">Save items you love to buy them later!</p>
+    <a href="/products" class="btn-primary">Explore Products <i class="fa fa-arrow-right"></i></a>
+  </div>
+  <div class="wishlist-grid" id="wishlistGrid"></div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function renderWishlist() {
+  const wish  = getWishlist();
+  const grid  = document.getElementById("wishlistGrid");
+  const empty = document.getElementById("wishlistEmpty");
+
+  if (!wish.length) { empty.style.display = "flex"; empty.style.flexDirection = "column"; empty.style.alignItems = "center"; grid.innerHTML = ""; return; }
+  empty.style.display = "none";
+  grid.innerHTML = wish.map(p => `
+    <div class="product-card" id="wcard-${p.id}">
+      <div class="product-img-wrap" style="cursor:pointer;" onclick="window.location.href='/product/${p.id}'">
+        <img src="${p.image}" alt="${p.name}" loading="lazy" onerror="this.src='https://via.placeholder.com/240'"/>
+        <div class="product-actions">
+          <button class="pa-btn wishlisted" onclick="event.stopPropagation();removeFromWishlist('${p.id}')" title="Remove from wishlist">
+            <i class="fa fa-heart"></i>
+          </button>
+        </div>
+      </div>
+      <div class="product-info">
+        <h3 class="product-name"><a href="/product/${p.id}">${p.name}</a></h3>
+        <div class="product-price"><span class="price-current">₹${p.price.toLocaleString()}</span></div>
+        <button class="add-cart-btn" onclick="quickAdd('${p.id}','${p.name}',${p.price},'${p.image}')">
+          <i class="fa fa-cart-plus"></i> Add to Cart
+        </button>
+      </div>
+    </div>
+  `).join("");
+}
+
+function removeFromWishlist(id) {
+  let wish = getWishlist();
+  const item = wish.find(i => i.id === id);
+  saveWishlist(wish.filter(i => i.id !== id));
+  renderWishlist(); updateWishlistBadge();
+  if (item) showToast(`<i class="fa fa-heart-broken"></i> <span><strong>${item.name}</strong> removed from wishlist</span>`);
+}
+
+renderWishlist();
+</script>
+{% endblock %}

@@ -1,0 +1,198 @@
+{% extends "base.html" %}
+{% block title %}Shop All Products — ShopEase{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h1>All <span class="accent">Products</span></h1>
+  <p>
+    {{ products|length }} product{{ 's' if products|length != 1 else '' }} found
+    {% if query %} for "<strong>{{ query }}</strong>"{% endif %}
+    {% if selected_cat != 'All' %} in <strong>{{ selected_cat }}</strong>{% endif %}
+  </p>
+</div>
+
+<div class="shop-layout">
+
+  <!-- ░░ SIDEBAR FILTERS ░░ -->
+  <aside class="sidebar">
+    <h3 class="sidebar-title"><i class="fa fa-sliders"></i> Filters</h3>
+
+    <form method="GET" action="/products" id="filterForm">
+      <input type="hidden" name="q" value="{{ query }}"/>
+
+      <!-- Category -->
+      <div class="filter-group">
+        <label class="filter-label">Category</label>
+        {% for cat in categories %}
+        <label class="filter-radio">
+          <input type="radio" name="category" value="{{ cat }}"
+                 {% if selected_cat == cat %}checked{% endif %}
+                 onchange="document.getElementById('filterForm').submit()"/>
+          <span>{{ cat }}</span>
+          <span class="filter-dot" style="background:{% if cat=='Electronics' %}#6366f1{% elif cat=='Fashion' %}#ec4899{% elif cat=='Home & Kitchen' %}#10b981{% else %}#f59e0b{% endif %}"></span>
+        </label>
+        {% endfor %}
+      </div>
+
+      <!-- Sort -->
+      <div class="filter-group">
+        <label class="filter-label">Sort By</label>
+        <select name="sort" class="filter-select" onchange="document.getElementById('filterForm').submit()">
+          <option value="default" {% if sort=='default' %}selected{% endif %}>Featured</option>
+          <option value="low"     {% if sort=='low' %}selected{% endif %}>Price: Low → High</option>
+          <option value="high"    {% if sort=='high' %}selected{% endif %}>Price: High → Low</option>
+          <option value="rating"  {% if sort=='rating' %}selected{% endif %}>Top Rated</option>
+        </select>
+      </div>
+
+      <!-- Price Range -->
+      <div class="filter-group">
+        <label class="filter-label">Max Price: <span id="priceLabel">₹{{ max_price or 20000 }}</span></label>
+        <div class="price-range-wrap" style="margin-top:8px;">
+          <input type="range" name="max_price" id="priceRange"
+                 min="100" max="20000" step="100"
+                 value="{{ max_price or 20000 }}"
+                 oninput="document.getElementById('priceLabel').textContent='₹'+this.value"
+                 onchange="document.getElementById('filterForm').submit()"/>
+          <div class="price-range-labels"><span>₹100</span><span>₹20,000</span></div>
+        </div>
+      </div>
+
+      <!-- Rating filter -->
+      <div class="filter-group">
+        <label class="filter-label">Min Rating</label>
+        <select name="min_rating" class="filter-select" onchange="document.getElementById('filterForm').submit()">
+          <option value="0"   {% if min_rating|float == 0 %}selected{% endif %}>All Ratings</option>
+          <option value="4.5" {% if min_rating|float >= 4.5 %}selected{% endif %}>4.5+ ⭐⭐⭐⭐⭐</option>
+          <option value="4.0" {% if min_rating|float == 4.0 %}selected{% endif %}>4.0+ ⭐⭐⭐⭐</option>
+          <option value="3.0" {% if min_rating|float == 3.0 %}selected{% endif %}>3.0+ ⭐⭐⭐</option>
+        </select>
+      </div>
+
+      {% if query or selected_cat != 'All' or sort != 'default' or max_price or min_rating %}
+      <a href="/products" class="clear-filters"><i class="fa fa-xmark"></i> Clear Filters</a>
+      {% endif %}
+    </form>
+  </aside>
+
+  <!-- ░░ PRODUCTS MAIN ░░ -->
+  <div class="products-main">
+
+    <!-- Top bar: live search + view toggle -->
+    <div class="products-main-header">
+      <div class="live-search-bar" style="flex:1;">
+        <i class="fa fa-magnifying-glass"></i>
+        <input type="text" id="liveSearch" placeholder="Filter products on this page…"
+               oninput="liveFilter(this.value)" aria-label="Filter products"/>
+        <span id="liveCount">{{ products|length }} products</span>
+      </div>
+      <div class="view-toggle">
+        <button class="view-btn active" id="gridViewBtn" onclick="setView('grid')" title="Grid view"><i class="fa fa-grip"></i></button>
+        <button class="view-btn" id="listViewBtn" onclick="setView('list')" title="List view"><i class="fa fa-list"></i></button>
+      </div>
+    </div>
+
+    <div class="products-grid" id="productsGrid">
+      {% for p in products %}
+      <div class="product-card reveal" data-name="{{ p.name|lower }}" data-cat="{{ p.category|lower }}" data-price="{{ p.price }}" data-rating="{{ p.rating }}">
+        <div class="product-img-wrap">
+          <img src="{{ p.image }}" alt="{{ p.name }}" loading="lazy"/>
+          {% set disc = ((p.original_price - p.price) / p.original_price * 100) | int %}
+          {% if disc > 0 %}<span class="badge-discount">-{{ disc }}%</span>{% endif %}
+          {% if p.stock < 10 and p.stock > 0 %}<span class="badge-low">Only {{ p.stock }} left!</span>{% endif %}
+          {% if p.stock == 0 %}<span class="badge-low" style="background:#6b7280;">Out of Stock</span>{% endif %}
+          <div class="product-actions">
+            <button class="pa-btn" onclick="quickAdd('{{ p.id }}','{{ p.name }}',{{ p.price }},'{{ p.image }}')" title="Add to Cart" {% if p.stock == 0 %}disabled{% endif %}>
+              <i class="fa fa-cart-plus"></i>
+            </button>
+            <button class="pa-btn" data-wish-id="{{ p.id }}"
+                    onclick="toggleWishlist('{{ p.id }}','{{ p.name }}',{{ p.price }},'{{ p.image }}')"
+                    title="Add to wishlist">
+              <i class="fa fa-heart"></i>
+            </button>
+            <a href="/product/{{ p.id }}" class="pa-btn" title="View Details"><i class="fa fa-eye"></i></a>
+          </div>
+        </div>
+        <div class="product-info">
+          <span class="product-cat">{{ p.category }}</span>
+          <h3 class="product-name"><a href="/product/{{ p.id }}">{{ p.name }}</a></h3>
+          <div class="product-rating">
+            {% for i in range(5) %}
+              <i class="fa fa-star {% if i < p.rating|int %}filled{% endif %}"></i>
+            {% endfor %}
+            <span>({{ p.reviews }})</span>
+          </div>
+          <div class="product-price">
+            <span class="price-current">₹{{ p.price }}</span>
+            {% if p.original_price > p.price %}
+              <span class="price-original">₹{{ p.original_price }}</span>
+            {% endif %}
+          </div>
+          <button class="add-cart-btn" onclick="quickAdd('{{ p.id }}','{{ p.name }}',{{ p.price }},'{{ p.image }}')" {% if p.stock == 0 %}disabled style="background:var(--border);cursor:not-allowed;"{% endif %}>
+            {% if p.stock > 0 %}<i class="fa fa-cart-plus"></i> Add to Cart{% else %}Out of Stock{% endif %}
+          </button>
+        </div>
+      </div>
+      {% else %}
+      <div class="no-results">
+        <i class="fa fa-face-sad-tear"></i>
+        <h3>No products found</h3>
+        <p>Try a different search term or category.</p>
+        <a href="/products" class="btn-primary" style="margin-top:16px;">Show All Products</a>
+      </div>
+      {% endfor %}
+    </div>
+
+    <!-- Empty state for live search -->
+    <div id="noLiveResults" style="display:none;" class="no-results">
+      <i class="fa fa-magnifying-glass"></i>
+      <h3>No matching products</h3>
+      <p>Try a different keyword.</p>
+    </div>
+  </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function liveFilter(query) {
+  const cards = document.querySelectorAll("#productsGrid .product-card");
+  const noRes = document.getElementById("noLiveResults");
+  let count = 0;
+  cards.forEach(card => {
+    const name = card.dataset.name || "";
+    const cat  = card.dataset.cat  || "";
+    const show = !query || name.includes(query.toLowerCase()) || cat.includes(query.toLowerCase());
+    card.style.display = show ? "" : "none";
+    if (show) count++;
+  });
+  document.getElementById("liveCount").textContent = count + " product" + (count !== 1 ? "s" : "");
+  if (noRes) noRes.style.display = !count && query ? "block" : "none";
+}
+
+function setView(mode) {
+  const grid = document.getElementById("productsGrid");
+  const gBtn = document.getElementById("gridViewBtn");
+  const lBtn = document.getElementById("listViewBtn");
+  if (mode === "list") {
+    grid.classList.add("list-view");
+    lBtn.classList.add("active"); gBtn.classList.remove("active");
+  } else {
+    grid.classList.remove("list-view");
+    gBtn.classList.add("active"); lBtn.classList.remove("active");
+  }
+  localStorage.setItem("shopease_view", mode);
+}
+
+// Restore view preference
+const savedView = localStorage.getItem("shopease_view");
+if (savedView === "list") setView("list");
+
+// Scroll reveal
+const obs = new IntersectionObserver(entries => {
+  entries.forEach(e => { if (e.isIntersecting) e.target.classList.add("revealed"); });
+}, { threshold: 0.05 });
+document.querySelectorAll(".reveal").forEach(el => obs.observe(el));
+</script>
+{% endblock %}

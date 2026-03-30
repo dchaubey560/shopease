@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+{% block title %}Checkout — ShopEase{% endblock %}
+{% block content %}
+<div class="page-header"><h1>Checkout</h1></div>
+
+<div class="checkout-layout">
+  <div class="checkout-form-col">
+    <h3>Delivery Details</h3>
+    <form method="POST" action="/checkout" id="checkoutForm">
+      <input type="hidden" name="cart_data" id="cartData"/>
+      <input type="hidden" name="total" id="orderTotal"/>
+      <div class="form-group">
+        <label>Full Name</label>
+        <input type="text" name="name" required placeholder="Your full name"
+               value="{{ session.get('uname','') }}"/>
+      </div>
+      <div class="form-group">
+        <label>Phone Number</label>
+        <input type="tel" name="phone" required placeholder="10-digit mobile number"
+               pattern="[0-9]{10}" title="Enter a 10-digit phone number"/>
+      </div>
+      <div class="form-group">
+        <label>Delivery Address</label>
+        <textarea name="address" rows="3" required placeholder="House no., Street, City, State, PIN Code"></textarea>
+      </div>
+      <div class="form-group">
+        <label>Payment Method</label>
+        <div class="payment-opts">
+          <label class="pay-opt">
+            <input type="radio" name="payment" value="COD" checked/>
+            <i class="fa fa-money-bill" style="color:var(--accent3);"></i>
+            <span>Cash on Delivery</span>
+          </label>
+          <label class="pay-opt">
+            <input type="radio" name="payment" value="UPI"/>
+            <i class="fa fa-mobile-screen" style="color:var(--accent2);"></i>
+            <span>UPI / QR Code (Demo)</span>
+          </label>
+          <label class="pay-opt">
+            <input type="radio" name="payment" value="Card"/>
+            <i class="fa fa-credit-card" style="color:var(--accent);"></i>
+            <span>Credit / Debit Card (Demo)</span>
+          </label>
+        </div>
+      </div>
+
+      <!-- UPI demo panel -->
+      <div id="upiPanel" style="display:none;margin-top:16px;padding:20px;background:var(--surface2);border-radius:12px;text-align:center;">
+        <i class="fa fa-qrcode" style="font-size:48px;color:var(--accent2);margin-bottom:12px;"></i>
+        <p style="font-weight:600;margin-bottom:4px;">UPI ID: shopease@paytm</p>
+        <p style="font-size:13px;color:var(--text-muted);">Scan QR or pay to the above UPI ID (Demo only)</p>
+      </div>
+
+      <button type="submit" class="btn-primary full big" style="margin-top:24px;">
+        Place Order <i class="fa fa-check"></i>
+      </button>
+    </form>
+  </div>
+
+  <div class="checkout-summary-col">
+    <div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:28px;position:sticky;top:90px;">
+      <h3>Your Items</h3>
+      <div id="checkoutItems"></div>
+      <div class="summary-row" style="margin-top:16px;"><span>Delivery</span><span class="free">FREE</span></div>
+      <div class="summary-row total"><span>Total</span><span id="checkoutTotal" style="color:var(--accent);font-family:var(--font-display);font-size:24px;font-weight:800;">₹0</span></div>
+
+      <div style="margin-top:20px;padding-top:20px;border-top:1px solid var(--border);">
+        <p style="font-size:12px;color:var(--text-muted);display:flex;align-items:center;gap:6px;">
+          <i class="fa fa-shield-halved" style="color:var(--accent3);"></i>
+          Your payment information is 100% secure and encrypted.
+        </p>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+const cart = getCart();
+let total  = 0;
+const box  = document.getElementById("checkoutItems");
+
+if (!cart.length) {
+  window.location.href = "/cart";
+}
+
+box.innerHTML = cart.map(i => {
+  total += i.price * i.qty;
+  return `<div class="co-item">
+    <img src="${i.image}" alt="${i.name}" onerror="this.src='https://via.placeholder.com/56'"/>
+    <span style="flex:1;">${i.name} × ${i.qty}</span>
+    <span>₹${(i.price * i.qty).toLocaleString()}</span>
+  </div>`;
+}).join("");
+
+document.getElementById("checkoutTotal").textContent = "₹" + total.toLocaleString();
+document.getElementById("cartData").value  = JSON.stringify(cart);
+document.getElementById("orderTotal").value = total;
+
+document.getElementById("checkoutForm").addEventListener("submit", () => {
+  localStorage.removeItem("shopease_cart");
+  localStorage.removeItem("shopease_viewed");
+});
+
+// Payment method toggle
+document.querySelectorAll("input[name='payment']").forEach(radio => {
+  radio.addEventListener("change", () => {
+    document.getElementById("upiPanel").style.display = radio.value === "UPI" ? "block" : "none";
+  });
+});
+</script>
+{% endblock %}

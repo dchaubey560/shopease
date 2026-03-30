@@ -1,0 +1,34 @@
+# ShopEase Store Notes
+# =====================
+
+Store Name: ShopEase
+Project: BCA Major Project 2024
+Tech Stack: Flask (Python) + HTML/CSS/JS
+Database: JSON files
+
+Admin Credentials:
+  URL: /admin
+  No login required for demo
+
+Coupon Codes:
+  SAVE10   → 10% off
+  FLAT100  → ₹100 flat off
+  WELCOME  → 15% off
+
+API Endpoints:
+  GET /api/products        → All products
+  GET /api/products/<id>   → Single product
+  GET /api/search?q=...    → Search suggestions
+  GET /api/orders          → All orders
+  GET /api/files           → File list
+
+Data Files Location:
+  data/products.json
+  data/orders.json
+  data/users.json
+  data/txt_files/    ← This folder!
+
+Deployment Notes:
+  - Run: python app.py
+  - Port: 5000
+  - Debug: True (disable in production)

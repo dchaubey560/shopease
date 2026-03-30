@@ -1,0 +1,34 @@
+# ShopEase — Sample Product Import File (Key:Value Block Format)
+# Separate each product with a blank line.
+
+name: Smart Air Fryer 4L
+price: 3499
+original_price: 5999
+category: Home & Kitchen
+description: 1500W, 8 preset programs, digital touchscreen, non-stick basket
+stock: 15
+rating: 4.7
+
+name: Polarized Sunglasses
+price: 599
+original_price: 999
+category: Fashion
+description: UV400 protection, lightweight TR90 frame, unisex design
+stock: 90
+rating: 4.3
+
+name: USB-C Hub 7-in-1
+price: 1299
+original_price: 2199
+category: Electronics
+description: 4K HDMI, 100W PD, 3xUSB-A, SD card reader, compact aluminum
+stock: 40
+rating: 4.6
+
+name: Ceramic Coffee Mug Set
+price: 449
+original_price: 799
+category: Home & Kitchen
+description: Set of 4, 350ml each, dishwasher safe, pastel colors
+stock: 55
+rating: 4.4

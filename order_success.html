@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}Order Confirmed — ShopEase{% endblock %}
+{% block content %}
+<div class="success-page">
+  <div class="success-card">
+    <div class="success-icon"><i class="fa fa-circle-check"></i></div>
+    <h1>Order Confirmed! 🎉</h1>
+    <p>Thank you <strong>{{ order.name }}</strong>! Your order has been placed successfully and is being processed.</p>
+
+    <div class="order-details">
+      <div class="od-row"><span>Order ID</span><strong>#{{ order.id }}</strong></div>
+      <div class="od-row"><span>Payment Method</span><strong>{{ order.payment }}</strong></div>
+      <div class="od-row"><span>Order Total</span><strong style="color:var(--accent);">₹{{ order.total }}</strong></div>
+      <div class="od-row"><span>Delivery Address</span><strong>{{ order.address }}</strong></div>
+      <div class="od-row"><span>Status</span><strong><span class="status-badge">{{ order.status }}</span></strong></div>
+      <div class="od-row"><span>Estimated Delivery</span><strong>3–5 Business Days</strong></div>
+    </div>
+
+    {% if order.items %}
+    <div style="text-align:left;margin-bottom:24px;">
+      <h4 style="font-size:14px;color:var(--text-muted);margin-bottom:12px;font-weight:600;text-transform:uppercase;letter-spacing:0.5px;">Items Ordered</h4>
+      {% for item in order.items %}
+      <div style="display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--border);font-size:14px;">
+        <img src="{{ item.image }}" alt="{{ item.name }}" style="width:44px;height:44px;border-radius:8px;object-fit:cover;"/>
+        <span style="flex:1;">{{ item.name }} × {{ item.qty }}</span>
+        <span style="font-weight:700;">₹{{ (item.price * item.qty)|int }}</span>
+      </div>
+      {% endfor %}
+    </div>
+    {% endif %}
+
+    <div class="success-btns">
+      <a href="/" class="btn-primary">Continue Shopping <i class="fa fa-arrow-right"></i></a>
+      <a href="/products" class="btn-outline dark">Browse More</a>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Clear wishlist for ordered items too
+document.addEventListener("DOMContentLoaded", () => {
+  updateBadge();
+  updateWishlistBadge();
+});
+</script>
+{% endblock %}

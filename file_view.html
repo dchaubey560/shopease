@@ -1,0 +1,199 @@
+{% extends "base.html" %}
+{% block title %}{{ filename }} — File Viewer{% endblock %}
+
+{% block extra_css %}
+<style>
+.fv-wrap { max-width: 1100px; margin: 0 auto; padding: 0 24px 80px; }
+.fv-header { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 24px 28px; margin-bottom: 20px; display: flex; align-items: center; gap: 20px; flex-wrap: wrap; }
+.fv-icon { font-size: 40px; color: var(--accent); }
+.fv-title { font-family: var(--font-display); font-size: 24px; font-weight: 800; word-break: break-all; }
+.fv-meta { display: flex; gap: 20px; flex-wrap: wrap; margin-top: 6px; }
+.fv-meta span { font-size: 13px; color: var(--text-muted); display: flex; align-items: center; gap: 5px; }
+.fv-actions { margin-left: auto; display: flex; gap: 8px; flex-wrap: wrap; }
+
+.fv-toolbar { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; flex-wrap: wrap; }
+.fv-search-bar { display: flex; align-items: center; gap: 8px; background: var(--surface); border: 1.5px solid var(--border); border-radius: 8px; padding: 8px 14px; flex: 1; max-width: 320px; }
+.fv-search-bar input { border: none; outline: none; font-size: 13px; font-family: var(--font-body); background: transparent; color: var(--text); }
+.fv-stats { display: flex; gap: 16px; font-size: 13px; color: var(--text-muted); }
+
+.fv-content-box {
+  background: #1a1a2e; color: #e8e8f0;
+  border-radius: var(--radius); overflow: hidden;
+  font-family: monospace; font-size: 13.5px; line-height: 1.7;
+  border: 1px solid var(--border);
+  position: relative;
+}
+.fv-line-wrap { display: flex; overflow-x: auto; }
+.fv-line-nums {
+  padding: 20px 0; min-width: 56px; text-align: right;
+  background: rgba(255,255,255,0.04); border-right: 1px solid rgba(255,255,255,0.08);
+  color: rgba(255,255,255,0.25); font-size: 12px; user-select: none; flex-shrink: 0;
+}
+.fv-line-nums span { display: block; padding: 0 12px; line-height: 1.7; }
+.fv-lines { padding: 20px; flex: 1; white-space: pre-wrap; word-break: break-word; }
+.fv-line { display: block; padding: 0; }
+.fv-line:hover { background: rgba(255,107,53,0.06); border-radius: 3px; }
+.fv-line.hl-comment { color: rgba(255,255,255,0.35); }
+.fv-line.hl-section  { color: #fbbf24; font-weight: 600; }
+.fv-line.hl-key      { color: #34d399; }
+.fv-line.hl-sep      { color: rgba(255,255,255,0.2); }
+.fv-line mark { background: rgba(255,107,53,0.4); border-radius: 2px; }
+
+.fv-copy-btn {
+  position: absolute; top: 12px; right: 12px;
+  padding: 6px 14px; border-radius: 8px;
+  background: rgba(255,255,255,0.1); color: rgba(255,255,255,0.7);
+  font-size: 12px; font-weight: 600; border: 1px solid rgba(255,255,255,0.15);
+  cursor: pointer; transition: all 0.2s;
+}
+.fv-copy-btn:hover { background: var(--accent); color: white; border-color: var(--accent); }
+
+.fv-import-box { background: rgba(255,107,53,0.06); border: 1px dashed var(--accent); border-radius: var(--radius); padding: 20px 24px; margin-top: 20px; display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+.fv-import-box p { flex: 1; font-size: 14px; color: var(--text-muted); }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <nav class="breadcrumb">
+    <a href="/files">File Manager</a> › {{ filename }}
+  </nav>
+</div>
+
+<div class="fv-wrap">
+  <!-- Header -->
+  <div class="fv-header">
+    <span class="fv-icon"><i class="fa fa-file-lines"></i></span>
+    <div>
+      <div class="fv-title">{{ filename }}</div>
+      <div class="fv-meta">
+        <span><i class="fa fa-weight-hanging"></i> {{ meta.size_kb }} KB</span>
+        <span><i class="fa fa-list-ol"></i> {{ meta.lines }} lines</span>
+        <span><i class="fa fa-clock"></i> {{ meta.modified }}</span>
+      </div>
+    </div>
+    <div class="fv-actions">
+      <a href="/files/edit/{{ filename }}" class="btn-primary" style="border-radius:10px;padding:10px 18px;font-size:13px;">
+        <i class="fa fa-pen"></i> Edit
+      </a>
+      <a href="/files/download/{{ filename }}" class="btn-outline dark" style="border-radius:10px;padding:10px 18px;font-size:13px;">
+        <i class="fa fa-download"></i> Download
+      </a>
+      <a href="/files" class="btn-outline dark" style="border-radius:10px;padding:10px 18px;font-size:13px;">
+        <i class="fa fa-arrow-left"></i> Back
+      </a>
+    </div>
+  </div>
+
+  <!-- Toolbar -->
+  <div class="fv-toolbar">
+    <div class="fv-search-bar">
+      <i class="fa fa-magnifying-glass" style="color:var(--text-muted);"></i>
+      <input type="text" id="lineSearch" placeholder="Find in file…" oninput="findInFile(this.value)"/>
+    </div>
+    <div class="fv-stats">
+      <span id="matchCount"></span>
+      <span><i class="fa fa-grip-lines"></i> <span id="lineCount">{{ meta.lines }}</span> lines</span>
+      <span><i class="fa fa-font"></i> <span id="charCount">{{ content|length }}</span> chars</span>
+    </div>
+    <div style="margin-left:auto;display:flex;gap:8px;">
+      <button onclick="toggleWrap()" class="btn-outline dark" style="border-radius:8px;padding:8px 14px;font-size:12px;" id="wrapBtn">
+        <i class="fa fa-text-width"></i> Wrap
+      </button>
+    </div>
+  </div>
+
+  <!-- File Content -->
+  <div class="fv-content-box" id="contentBox">
+    <button class="fv-copy-btn" onclick="copyAll()"><i class="fa fa-copy"></i> Copy All</button>
+    <div class="fv-line-wrap">
+      <div class="fv-line-nums" id="lineNums"></div>
+      <div class="fv-lines" id="linesDisplay"></div>
+    </div>
+  </div>
+
+  <!-- Import Products box (always shown, let user decide) -->
+  <div class="fv-import-box">
+    <i class="fa fa-file-import" style="font-size:24px;color:var(--accent);"></i>
+    <p>
+      <strong>Bulk Import Products</strong> — If this file contains product data in the supported format,
+      click Import to add them all to your product catalog.
+    </p>
+    <form method="POST" action="/files/import-products/{{ filename }}"
+          onsubmit="return confirm('Import products from this file? New products will be added to your catalog.')">
+      <button type="submit" class="btn-primary" style="border-radius:10px;">
+        <i class="fa fa-file-import"></i> Import Products
+      </button>
+    </form>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+const rawContent = {{ content | tojson }};
+const lines = rawContent.split("\n");
+let wrapOn = true;
+
+function classifyLine(line) {
+  const t = line.trim();
+  if (!t || t === "") return "";
+  if (t.startsWith("#")) return "hl-comment";
+  if (/^[=\-]{3,}$/.test(t)) return "hl-sep";
+  if (t.includes(":") && !t.includes("|")) return "hl-key";
+  if (t.includes("|")) return "";
+  return "";
+}
+
+function renderLines(searchTerm) {
+  const nums    = document.getElementById("lineNums");
+  const display = document.getElementById("linesDisplay");
+  let numHtml = "", lineHtml = "", matches = 0;
+
+  lines.forEach((line, i) => {
+    const cls  = classifyLine(line);
+    let text   = line.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+    if (searchTerm && searchTerm.length > 1) {
+      const rx = new RegExp(searchTerm.replace(/[.*+?^${}()|[\]\\]/g,"\\$&"), "gi");
+      const found = (text.match(rx) || []).length;
+      matches += found;
+      text = text.replace(rx, m => `<mark>${m}</mark>`);
+    }
+    numHtml  += `<span>${i + 1}</span>`;
+    lineHtml += `<span class="fv-line ${cls}">${text || " "}</span>\n`;
+  });
+
+  nums.innerHTML    = numHtml;
+  display.innerHTML = lineHtml;
+
+  const mc = document.getElementById("matchCount");
+  if (searchTerm && searchTerm.length > 1) {
+    mc.innerHTML = `<span style="color:var(--accent);font-weight:600;">${matches} match${matches !== 1 ? "es" : ""}</span>`;
+  } else { mc.textContent = ""; }
+}
+
+function findInFile(q) { renderLines(q); }
+
+function toggleWrap() {
+  const box = document.getElementById("linesDisplay");
+  const btn = document.getElementById("wrapBtn");
+  wrapOn = !wrapOn;
+  box.style.whiteSpace = wrapOn ? "pre-wrap" : "pre";
+  btn.innerHTML = wrapOn ? '<i class="fa fa-text-width"></i> Wrap' : '<i class="fa fa-arrows-left-right"></i> Scroll';
+}
+
+function copyAll() {
+  navigator.clipboard.writeText(rawContent).then(() => {
+    showToast('<i class="fa fa-check"></i> <span>File content copied to clipboard!</span>');
+  }).catch(() => {
+    const ta = document.createElement("textarea");
+    ta.value = rawContent; document.body.appendChild(ta);
+    ta.select(); document.execCommand("copy"); ta.remove();
+    showToast('<i class="fa fa-check"></i> <span>Copied!</span>');
+  });
+}
+
+// Initial render
+renderLines("");
+</script>
+{% endblock %}

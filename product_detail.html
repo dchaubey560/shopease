@@ -1,0 +1,200 @@
+{% extends "base.html" %}
+{% block title %}{{ product.name }} — ShopEase{% endblock %}
+
+{% block content %}
+<div class="detail-page">
+  <!-- Breadcrumb -->
+  <nav class="breadcrumb" aria-label="Breadcrumb">
+    <a href="/">Home</a> ›
+    <a href="/products">Shop</a> ›
+    <a href="/products?category={{ product.category }}">{{ product.category }}</a> ›
+    <span>{{ product.name }}</span>
+  </nav>
+
+  <div class="detail-grid">
+    <!-- Image Column -->
+    <div class="detail-img-col">
+      <div class="detail-img-frame">
+        <img src="{{ product.image }}" alt="{{ product.name }}" id="mainImg"/>
+      </div>
+    </div>
+
+    <!-- Info Column -->
+    <div class="detail-info-col">
+      <span class="product-cat">{{ product.category }}</span>
+      <h1 class="detail-title">{{ product.name }}</h1>
+
+      <div class="product-rating detail-rating">
+        {% for i in range(5) %}
+          <i class="fa fa-star {% if i < product.rating|int %}filled{% endif %}"></i>
+        {% endfor %}
+        <span>{{ product.rating }} ({{ product.reviews }} reviews)</span>
+      </div>
+
+      <div class="detail-price">
+        <span class="price-current big">₹{{ product.price|int }}</span>
+        {% if product.original_price > product.price %}
+          <span class="price-original">₹{{ product.original_price }}</span>
+          {% set disc = ((product.original_price - product.price) / product.original_price * 100) | int %}
+          <span class="badge-discount" style="position:static;">{{ disc }}% OFF</span>
+        {% endif %}
+      </div>
+
+      <p class="detail-desc">{{ product.description }}</p>
+
+      <!-- Stock status -->
+      <div class="detail-stock {% if product.stock < 10 %}low{% endif %}">
+        {% if product.stock > 10 %}
+          <i class="fa fa-circle-check" style="color:var(--success)"></i> In Stock ({{ product.stock }} available)
+        {% elif product.stock > 0 %}
+          <i class="fa fa-triangle-exclamation" style="color:var(--warning)"></i> Only {{ product.stock }} left — Order soon!
+        {% else %}
+          <i class="fa fa-circle-xmark" style="color:var(--danger)"></i> Out of Stock
+        {% endif %}
+      </div>
+
+      <!-- Quantity -->
+      <div class="qty-row">
+        <label>Quantity:</label>
+        <div class="qty-ctrl">
+          <button onclick="changeQty(-1)" aria-label="Decrease">−</button>
+          <span id="qtyVal">1</span>
+          <button onclick="changeQty(1)" aria-label="Increase">+</button>
+        </div>
+        <span style="font-size:13px;color:var(--text-muted)">Max {{ [product.stock, 10]|min }} per order</span>
+      </div>
+
+      <!-- Action buttons -->
+      <div class="detail-btns">
+        <button class="btn-primary big" onclick="addFromDetail('{{ product.id }}','{{ product.name }}',{{ product.price }},'{{ product.image }}')" {% if product.stock == 0 %}disabled style="opacity:0.5;cursor:not-allowed;"{% endif %}>
+          <i class="fa fa-cart-plus"></i> Add to Cart
+        </button>
+        <button class="btn-outline dark big" data-wish-id="{{ product.id }}"
+                onclick="toggleWishlist('{{ product.id }}','{{ product.name }}',{{ product.price }},'{{ product.image }}')">
+          <i class="fa fa-heart"></i> <span id="wishBtnText">Wishlist</span>
+        </button>
+        <a href="/cart" class="btn-outline dark big">
+          <i class="fa fa-cart-shopping"></i> View Cart
+        </a>
+      </div>
+
+      <!-- Delivery & offers info -->
+      <div style="margin-top:24px;padding:20px;background:var(--surface2);border-radius:12px;display:flex;flex-direction:column;gap:12px;">
+        <div style="display:flex;align-items:center;gap:12px;font-size:14px;">
+          <i class="fa fa-truck-fast" style="color:var(--accent);width:20px;text-align:center;"></i>
+          <span><strong>Free Delivery</strong> on orders above ₹499</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:12px;font-size:14px;">
+          <i class="fa fa-rotate-left" style="color:var(--accent2);width:20px;text-align:center;"></i>
+          <span><strong>7-day</strong> hassle-free returns</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:12px;font-size:14px;">
+          <i class="fa fa-tag" style="color:var(--accent3);width:20px;text-align:center;"></i>
+          <span>Use code <strong>SAVE10</strong> for extra 10% off</span>
+        </div>
+      </div>
+
+      <!-- Product Tabs -->
+      <div style="margin-top:32px;">
+        <div style="display:flex;gap:0;border-bottom:2px solid var(--border);margin-bottom:20px;">
+          <button class="tab-btn active" onclick="switchTab('desc')" id="tab-desc" style="padding:12px 20px;font-weight:600;font-size:14px;color:var(--text-muted);background:none;border:none;border-bottom:2px solid transparent;cursor:pointer;margin-bottom:-2px;transition:all 0.2s;">Description</button>
+          <button class="tab-btn" onclick="switchTab('specs')" id="tab-specs" style="padding:12px 20px;font-weight:600;font-size:14px;color:var(--text-muted);background:none;border:none;border-bottom:2px solid transparent;cursor:pointer;margin-bottom:-2px;transition:all 0.2s;">Specifications</button>
+          <button class="tab-btn" onclick="switchTab('reviews')" id="tab-reviews" style="padding:12px 20px;font-weight:600;font-size:14px;color:var(--text-muted);background:none;border:none;border-bottom:2px solid transparent;cursor:pointer;margin-bottom:-2px;transition:all 0.2s;">Reviews ({{ product.reviews }})</button>
+        </div>
+
+        <div id="panel-desc">
+          <p style="color:var(--text-muted);line-height:1.8;font-size:15px;">{{ product.description }}</p>
+        </div>
+
+        <div id="panel-specs" style="display:none;">
+          <table class="spec-table">
+            <tr><td>Category</td><td>{{ product.category }}</td></tr>
+            <tr><td>Rating</td><td>{{ product.rating }} / 5.0</td></tr>
+            <tr><td>Reviews</td><td>{{ product.reviews }} verified</td></tr>
+            <tr><td>Stock</td><td>{{ product.stock }} units</td></tr>
+            <tr><td>Seller</td><td>ShopEase Official</td></tr>
+            <tr><td>Warranty</td><td>1 Year Manufacturer</td></tr>
+            <tr><td>COD Available</td><td>Yes</td></tr>
+            <tr><td>Return Policy</td><td>7 Days</td></tr>
+          </table>
+        </div>
+
+        <div id="panel-reviews" style="display:none;">
+          <div style="display:flex;align-items:center;gap:24px;margin-bottom:24px;padding:20px;background:var(--surface2);border-radius:12px;">
+            <div style="text-align:center;">
+              <div style="font-family:var(--font-display);font-size:56px;font-weight:800;color:var(--accent);line-height:1;">{{ product.rating }}</div>
+              <div style="margin:6px 0;">
+                {% for i in range(5) %}
+                  <i class="fa fa-star {% if i < product.rating|int %}filled{% endif %}" style="{% if i < product.rating|int %}color:#f59e0b{% else %}color:var(--border){% endif %}"></i>
+                {% endfor %}
+              </div>
+              <div style="font-size:13px;color:var(--text-muted);">{{ product.reviews }} reviews</div>
+            </div>
+            <div style="flex:1;">
+              {% for stars, pct in [(5, 65), (4, 20), (3, 10), (2, 3), (1, 2)] %}
+              <div style="display:flex;align-items:center;gap:10px;margin-bottom:6px;font-size:13px;">
+                <span style="width:12px;text-align:right;">{{ stars }}</span>
+                <i class="fa fa-star" style="color:#f59e0b;font-size:11px;"></i>
+                <div style="flex:1;height:8px;background:var(--border);border-radius:4px;overflow:hidden;">
+                  <div style="width:{{ pct }}%;height:100%;background:var(--accent);border-radius:4px;"></div>
+                </div>
+                <span style="width:30px;color:var(--text-muted);">{{ pct }}%</span>
+              </div>
+              {% endfor %}
+            </div>
+          </div>
+          <p style="color:var(--text-muted);font-size:14px;text-align:center;">
+            <i class="fa fa-lock" style="margin-right:6px;"></i>
+            Login to write a review for this product.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+/* Track this product as recently viewed */
+trackViewed({
+  id: "{{ product.id }}",
+  name: "{{ product.name }}",
+  price: {{ product.price }},
+  image: "{{ product.image }}"
+});
+
+/* Qty control */
+let qty = 1;
+const maxQty = {{ [product.stock, 10]|min }};
+function changeQty(d) {
+  qty = Math.max(1, Math.min(maxQty, qty + d));
+  document.getElementById("qtyVal").textContent = qty;
+}
+
+/* Add to cart from detail page */
+function addFromDetail(id, name, price, img) {
+  quickAdd(id, name, price, img, qty);
+}
+
+/* Tabs */
+function switchTab(name) {
+  ["desc","specs","reviews"].forEach(t => {
+    document.getElementById("panel-"+t).style.display = t === name ? "block" : "none";
+    const btn = document.getElementById("tab-"+t);
+    if (btn) {
+      btn.style.color = t === name ? "var(--accent)" : "var(--text-muted)";
+      btn.style.borderBottomColor = t === name ? "var(--accent)" : "transparent";
+    }
+  });
+}
+
+/* Update wishlist button state */
+document.addEventListener("DOMContentLoaded", () => {
+  const id = "{{ product.id }}";
+  if (isWishlisted(id)) {
+    document.getElementById("wishBtnText").textContent = "Wishlisted ♥";
+  }
+});
+</script>
+{% endblock %}

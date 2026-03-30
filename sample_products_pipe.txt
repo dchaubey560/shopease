@@ -1,0 +1,14 @@
+# ShopEase — Sample Product Import File (Pipe Format)
+# Format: Name | Price | Original | Category | Description | Stock | Rating
+# Lines starting with # are comments and are ignored.
+
+Name | Price | Original | Category | Description | Stock | Rating
+--------------------------------------------------------------------
+Mechanical Keyboard RGB | 2499 | 3999 | Electronics | Tactile switches, RGB backlit, USB-C, 100% layout | 30 | 4.6
+Canvas Sneakers | 699 | 1199 | Fashion | Lightweight, breathable mesh, unisex sizing | 100 | 4.2
+Bamboo Cutting Board | 349 | 599 | Home & Kitchen | Eco-friendly, anti-bacterial, 3-piece set | 60 | 4.5
+Wireless Charging Pad | 899 | 1499 | Electronics | 15W fast charge, Qi compatible, LED indicator | 45 | 4.4
+Denim Jacket Classic | 1499 | 2499 | Fashion | 100% cotton denim, two chest pockets, unisex | 35 | 4.3
+Electric Kettle 1.5L | 799 | 1299 | Home & Kitchen | 1500W, auto shut-off, boil-dry protection, BPA-free | 25 | 4.7
+Noise Cancelling Headphones | 3999 | 6999 | Electronics | 40hr battery, foldable, multipoint Bluetooth 5.2 | 20 | 4.8
+Leather Wallet Slim | 549 | 899 | Fashion | Genuine leather, RFID blocking, 8 card slots | 80 | 4.5

@@ -1,0 +1,362 @@
+{% extends "base.html" %}
+{% block title %}ShopEase — Home{% endblock %}
+
+{% block content %}
+
+<!-- ░░ HERO SECTION ░░ -->
+<section class="hero">
+  <div class="hero-bg-shapes">
+    <div class="shape s1"></div>
+    <div class="shape s2"></div>
+    <div class="shape s3"></div>
+  </div>
+
+  <div class="hero-slides" id="heroSlides">
+    <div class="hero-slide active">
+      <div class="hero-content">
+        <span class="hero-badge animate-in delay-1">🔥 New Arrivals</span>
+        <h1 class="hero-title animate-in delay-2">
+          Discover <br><span class="gradient-text">Amazing</span><br>Products
+        </h1>
+        <p class="hero-sub animate-in delay-3">Shop the latest gadgets, fashion &amp; home essentials — all at unbeatable prices.</p>
+        <div class="hero-btns animate-in delay-4">
+          <a href="/products" class="btn-primary">Shop Now <i class="fa fa-arrow-right"></i></a>
+          <a href="/products?category=Electronics" class="btn-outline">Browse Electronics</a>
+        </div>
+      </div>
+      <div class="hero-visual animate-in delay-2">
+        <div class="hero-img-frame">
+          <img src="https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?w=500" alt="Smartphone" loading="eager"/>
+          <div class="hero-floating-badge">
+            <span class="hf-label">Up to</span>
+            <span class="hf-pct">50%</span>
+            <span class="hf-label">OFF</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="hero-slide">
+      <div class="hero-content">
+        <span class="hero-badge">👗 Fashion Week</span>
+        <h1 class="hero-title">Style That <br><span class="gradient-text">Speaks</span><br>For You</h1>
+        <p class="hero-sub">Trending outfits, bags &amp; shoes — express yourself every day.</p>
+        <div class="hero-btns">
+          <a href="/products?category=Fashion" class="btn-primary">Shop Fashion <i class="fa fa-arrow-right"></i></a>
+          <a href="/products" class="btn-outline">View All</a>
+        </div>
+      </div>
+      <div class="hero-visual">
+        <div class="hero-img-frame">
+          <img src="https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=500" alt="Fashion"/>
+          <div class="hero-floating-badge">
+            <span class="hf-label">Starts at</span>
+            <span class="hf-pct">₹349</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="hero-slide">
+      <div class="hero-content">
+        <span class="hero-badge">🏠 Home Picks</span>
+        <h1 class="hero-title">Make Your <br><span class="gradient-text">Home</span><br>Smarter</h1>
+        <p class="hero-sub">Modern furniture, kitchen appliances &amp; décor for every space.</p>
+        <div class="hero-btns">
+          <a href="/products?category=Home+%26+Kitchen" class="btn-primary">Shop Home <i class="fa fa-arrow-right"></i></a>
+          <a href="/products" class="btn-outline">View All</a>
+        </div>
+      </div>
+      <div class="hero-visual">
+        <div class="hero-img-frame">
+          <img src="https://images.unsplash.com/photo-1555041469-a586c61ea9bc?w=500" alt="Home"/>
+          <div class="hero-floating-badge">
+            <span class="hf-label">Best</span>
+            <span class="hf-pct">Deals</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="hero-dots" id="heroDots">
+    <button class="dot active" onclick="goSlide(0)" aria-label="Slide 1"></button>
+    <button class="dot" onclick="goSlide(1)" aria-label="Slide 2"></button>
+    <button class="dot" onclick="goSlide(2)" aria-label="Slide 3"></button>
+  </div>
+  <button class="hero-arrow left"  onclick="changeSlide(-1)" aria-label="Previous slide"><i class="fa fa-chevron-left"></i></button>
+  <button class="hero-arrow right" onclick="changeSlide(1)"  aria-label="Next slide"><i class="fa fa-chevron-right"></i></button>
+</section>
+
+<!-- ░░ STATS BAR ░░ -->
+<section class="stats-bar">
+  <div class="stat-item" data-count="10000">
+    <span class="stat-num" id="s1">0</span><span class="stat-plus">+</span>
+    <span class="stat-label">Happy Customers</span>
+  </div>
+  <div class="stat-divider"></div>
+  <div class="stat-item" data-count="500">
+    <span class="stat-num" id="s2">0</span><span class="stat-plus">+</span>
+    <span class="stat-label">Products Listed</span>
+  </div>
+  <div class="stat-divider"></div>
+  <div class="stat-item" data-count="50">
+    <span class="stat-num" id="s3">0</span><span class="stat-plus">+</span>
+    <span class="stat-label">Brands</span>
+  </div>
+  <div class="stat-divider"></div>
+  <div class="stat-item">
+    <span class="stat-num">4.8</span><span class="stat-plus">★</span>
+    <span class="stat-label">Average Rating</span>
+  </div>
+</section>
+
+<!-- ░░ CATEGORIES ░░ -->
+<section class="section categories-section">
+  <div class="section-header">
+    <div>
+      <h2 class="section-title">Shop by <span class="accent">Category</span></h2>
+      <p class="section-sub">Explore our curated collections</p>
+    </div>
+  </div>
+  <div class="categories-grid">
+    <a href="/products?category=Electronics" class="cat-card cat-electronics">
+      <div class="cat-icon"><i class="fa fa-microchip"></i></div>
+      <div class="cat-info"><h3>Electronics</h3><p>Phones, laptops &amp; more</p></div>
+      <div class="cat-arrow"><i class="fa fa-arrow-right"></i></div>
+    </a>
+    <a href="/products?category=Fashion" class="cat-card cat-fashion">
+      <div class="cat-icon"><i class="fa fa-shirt"></i></div>
+      <div class="cat-info"><h3>Fashion</h3><p>Clothing, bags &amp; shoes</p></div>
+      <div class="cat-arrow"><i class="fa fa-arrow-right"></i></div>
+    </a>
+    <a href="/products?category=Home+%26+Kitchen" class="cat-card cat-home">
+      <div class="cat-icon"><i class="fa fa-house"></i></div>
+      <div class="cat-info"><h3>Home &amp; Kitchen</h3><p>Furniture &amp; appliances</p></div>
+      <div class="cat-arrow"><i class="fa fa-arrow-right"></i></div>
+    </a>
+  </div>
+</section>
+
+<!-- ░░ FEATURED PRODUCTS ░░ -->
+<section class="section products-section">
+  <div class="section-header">
+    <div>
+      <h2 class="section-title">Featured <span class="accent">Products</span></h2>
+      <p class="section-sub">Handpicked just for you</p>
+    </div>
+    <a href="/products" class="view-all-link">View All <i class="fa fa-arrow-right"></i></a>
+  </div>
+  <div class="products-grid" id="featuredGrid">
+    {% for p in featured %}
+    <div class="product-card reveal">
+      <div class="product-img-wrap">
+        <img src="{{ p.image }}" alt="{{ p.name }}" loading="lazy"/>
+        {% set disc = ((p.original_price - p.price) / p.original_price * 100) | int %}
+        {% if disc > 0 %}<span class="badge-discount">-{{ disc }}%</span>{% endif %}
+        <div class="product-actions">
+          <button class="pa-btn" onclick="quickAdd('{{ p.id }}','{{ p.name }}',{{ p.price }},'{{ p.image }}')" title="Add to Cart">
+            <i class="fa fa-cart-plus"></i>
+          </button>
+          <button class="pa-btn {% if loop.index <= 3 %}wishlisted{% endif %}" 
+                  data-wish-id="{{ p.id }}"
+                  onclick="toggleWishlist('{{ p.id }}','{{ p.name }}',{{ p.price }},'{{ p.image }}')"
+                  title="Add to wishlist">
+            <i class="fa fa-heart"></i>
+          </button>
+          <a href="/product/{{ p.id }}" class="pa-btn" title="View Details"><i class="fa fa-eye"></i></a>
+        </div>
+      </div>
+      <div class="product-info">
+        <span class="product-cat">{{ p.category }}</span>
+        <h3 class="product-name"><a href="/product/{{ p.id }}">{{ p.name }}</a></h3>
+        <div class="product-rating">
+          {% for i in range(5) %}
+            <i class="fa fa-star {% if i < p.rating|int %}filled{% endif %}"></i>
+          {% endfor %}
+          <span>({{ p.reviews }})</span>
+        </div>
+        <div class="product-price">
+          <span class="price-current">₹{{ p.price }}</span>
+          {% if p.original_price > p.price %}
+            <span class="price-original">₹{{ p.original_price }}</span>
+          {% endif %}
+        </div>
+        <button class="add-cart-btn" onclick="quickAdd('{{ p.id }}','{{ p.name }}',{{ p.price }},'{{ p.image }}')">
+          <i class="fa fa-cart-plus"></i> Add to Cart
+        </button>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+</section>
+
+<!-- ░░ DEAL OF THE DAY ░░ -->
+<div class="deal-section">
+  <div class="deal-inner">
+    <div class="deal-info">
+      <span class="deal-tag">⚡ Deal of the Day</span>
+      <h2 class="deal-title" style="color:white;">Don't Miss<br>Today's <span style="color:var(--accent)">Best Deals</span></h2>
+      <p style="color:rgba(255,255,255,0.6);margin-bottom:24px;">Limited time offers — grab them before they're gone!</p>
+      <div class="deal-timer">
+        <div class="timer-block"><span class="timer-num" id="dealHr">08</span><span class="timer-label">Hours</span></div>
+        <div class="timer-block"><span class="timer-num" id="dealMin">00</span><span class="timer-label">Mins</span></div>
+        <div class="timer-block"><span class="timer-num" id="dealSec">00</span><span class="timer-label">Secs</span></div>
+      </div>
+      <a href="/products?sort=low" class="btn-primary">Shop Deals <i class="fa fa-arrow-right"></i></a>
+    </div>
+    <div class="deal-products">
+      {% for p in featured[:4] %}
+      <div class="deal-product-card" onclick="window.location.href='/product/{{ p.id }}'">
+        <img src="{{ p.image }}" alt="{{ p.name }}" loading="lazy"/>
+        <div class="deal-product-card-info">
+          <h4>{{ p.name }}</h4>
+          <span>₹{{ p.price }}</span>
+          <span style="font-size:12px;color:rgba(255,255,255,0.5);margin-left:6px;text-decoration:line-through;">₹{{ p.original_price }}</span>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+
+<!-- ░░ FEATURES STRIP ░░ -->
+<section class="features-strip">
+  <div class="feature-item">
+    <i class="fa fa-truck-fast"></i>
+    <div><strong>Free Delivery</strong><p>On orders above ₹499</p></div>
+  </div>
+  <div class="feature-item">
+    <i class="fa fa-rotate-left"></i>
+    <div><strong>Easy Returns</strong><p>7-day return policy</p></div>
+  </div>
+  <div class="feature-item">
+    <i class="fa fa-shield-halved"></i>
+    <div><strong>Secure Payment</strong><p>100% safe checkout</p></div>
+  </div>
+  <div class="feature-item">
+    <i class="fa fa-headset"></i>
+    <div><strong>24/7 Support</strong><p>Always here for you</p></div>
+  </div>
+</section>
+
+<!-- ░░ TESTIMONIALS ░░ -->
+<div class="testimonials-section">
+  <div class="testimonials-inner">
+    <div class="section-header">
+      <div>
+        <h2 class="section-title">What Customers <span class="accent">Say</span></h2>
+        <p class="section-sub">Real reviews from real shoppers</p>
+      </div>
+    </div>
+    <div class="testimonials-grid">
+      <div class="testi-card reveal">
+        <div class="testi-stars">★★★★★</div>
+        <p class="testi-text">"Amazing quality and super fast delivery! The Wireless Earbuds Pro are exactly as described. Will definitely shop here again."</p>
+        <div class="testi-author">
+          <div class="testi-avatar" style="background:linear-gradient(135deg,#6366f1,#8b5cf6);display:flex;align-items:center;justify-content:center;color:white;font-weight:700;font-size:16px;">R</div>
+          <div><div class="testi-name">Rahul Sharma</div><div class="testi-role">Electronics Buyer</div></div>
+        </div>
+      </div>
+      <div class="testi-card reveal">
+        <div class="testi-stars">★★★★★</div>
+        <p class="testi-text">"Love the variety of products and the easy checkout process. Got my order within 2 days. ShopEase is my go-to store now!"</p>
+        <div class="testi-author">
+          <div class="testi-avatar" style="background:linear-gradient(135deg,#ec4899,#f43f5e);display:flex;align-items:center;justify-content:center;color:white;font-weight:700;font-size:16px;">P</div>
+          <div><div class="testi-name">Priya Mehta</div><div class="testi-role">Fashion Buyer</div></div>
+        </div>
+      </div>
+      <div class="testi-card reveal">
+        <div class="testi-stars">★★★★☆</div>
+        <p class="testi-text">"Great deals and offers! The coupon codes save so much money. The wooden bookshelf I ordered is top-notch quality."</p>
+        <div class="testi-author">
+          <div class="testi-avatar" style="background:linear-gradient(135deg,#10b981,#059669);display:flex;align-items:center;justify-content:center;color:white;font-weight:700;font-size:16px;">A</div>
+          <div><div class="testi-name">Amit Verma</div><div class="testi-role">Home &amp; Kitchen Buyer</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ░░ NEWSLETTER ░░ -->
+<div style="background:var(--surface);">
+  <div class="newsletter-section">
+    <div style="font-size:40px;margin-bottom:12px;">📬</div>
+    <h2>Get <span class="accent">Exclusive Deals</span> in Your Inbox</h2>
+    <p>Subscribe and get 15% off your first order — plus early access to sales &amp; new arrivals.</p>
+    <form class="newsletter-form" onsubmit="subscribeNewsletter(event)">
+      <input type="email" id="newsletterEmail" placeholder="Enter your email address" required/>
+      <button type="submit">Subscribe</button>
+    </form>
+  </div>
+</div>
+
+<!-- ░░ RECENTLY VIEWED ░░ -->
+<div class="recently-section" id="recentlySection">
+  <div class="recently-inner">
+    <div class="section-header" style="margin-bottom:24px;">
+      <h2 class="section-title" style="font-size:24px;">Recently <span class="accent">Viewed</span></h2>
+    </div>
+    <div class="recently-scroll" id="recentlyViewedList"></div>
+  </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+/* ── Hero Slider ── */
+let currentSlide = 0;
+const slides = document.querySelectorAll(".hero-slide");
+const dots   = document.querySelectorAll(".dot");
+let autoTimer;
+
+function goSlide(n) {
+  slides[currentSlide].classList.remove("active");
+  dots[currentSlide].classList.remove("active");
+  currentSlide = (n + slides.length) % slides.length;
+  slides[currentSlide].classList.add("active");
+  dots[currentSlide].classList.add("active");
+}
+function changeSlide(dir) { clearInterval(autoTimer); goSlide(currentSlide + dir); startAuto(); }
+function startAuto() { autoTimer = setInterval(() => goSlide(currentSlide + 1), 5000); }
+startAuto();
+
+/* ── Counter animation ── */
+function animateCount(el, target, duration) {
+  let start = 0, step = target / (duration / 16);
+  const t = setInterval(() => {
+    start += step;
+    if (start >= target) { el.textContent = target.toLocaleString(); clearInterval(t); }
+    else el.textContent = Math.floor(start).toLocaleString();
+  }, 16);
+}
+const observer = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      document.querySelectorAll("[data-count]").forEach((el, i) => {
+        animateCount(document.getElementById("s"+(i+1)), +el.dataset.count, 1800);
+      });
+      observer.disconnect();
+    }
+  });
+}, { threshold: 0.3 });
+const statsBar = document.querySelector(".stats-bar");
+if (statsBar) observer.observe(statsBar);
+
+/* ── Scroll reveal ── */
+const revealObs = new IntersectionObserver(entries => {
+  entries.forEach(e => { if (e.isIntersecting) e.target.classList.add("revealed"); });
+}, { threshold: 0.08 });
+document.querySelectorAll(".reveal").forEach(el => revealObs.observe(el));
+
+/* ── Hide recently section if empty ── */
+document.addEventListener("DOMContentLoaded", () => {
+  setTimeout(() => {
+    const list = document.getElementById("recentlyViewedList");
+    const section = document.getElementById("recentlySection");
+    if (list && !list.children.length && section) section.style.display = "none";
+  }, 100);
+});
+</script>
+{% endblock %}

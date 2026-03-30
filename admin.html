@@ -1,0 +1,250 @@
+{% extends "base.html" %}
+{% block title %}Admin Panel — ShopEase{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h1>Admin <span class="accent">Dashboard</span></h1>
+  <p>Manage your store, products and orders</p>
+</div>
+
+<!-- Stats -->
+<div class="admin-stats">
+  <div class="admin-stat">
+    <i class="fa fa-box"></i>
+    <span>{{ products|length }}</span>
+    <p>Total Products</p>
+  </div>
+  <div class="admin-stat">
+    <i class="fa fa-receipt"></i>
+    <span>{{ orders|length }}</span>
+    <p>Total Orders</p>
+  </div>
+  <div class="admin-stat">
+    <i class="fa fa-indian-rupee-sign"></i>
+    <span>{{ (orders|sum(attribute='total')|int) if orders else 0 }}</span>
+    <p>Total Revenue (₹)</p>
+  </div>
+</div>
+
+<!-- Quick Actions -->
+<div class="admin-section">
+  <h2><i class="fa fa-bolt"></i> Quick Actions</h2>
+  <div style="display:flex;gap:12px;flex-wrap:wrap;">
+    <a href="/products" class="btn-primary" style="border-radius:10px;"><i class="fa fa-store"></i> View Store</a>
+    <a href="/api/products" class="btn-outline dark" style="border-radius:10px;" target="_blank"><i class="fa fa-code"></i> Products API</a>
+    <button class="btn-outline dark" style="border-radius:10px;" onclick="exportOrders()"><i class="fa fa-download"></i> Export Orders</button>
+  </div>
+</div>
+
+<!-- Add Product Form -->
+<div class="admin-section">
+  <h2><i class="fa fa-plus-circle"></i> Add New Product</h2>
+  <form method="POST" action="/admin" enctype="multipart/form-data" class="admin-form" id="productForm">
+    <div class="admin-form-grid">
+      <div class="form-group">
+        <label>Product Name *</label>
+        <input type="text" name="name" required placeholder="e.g. Wireless Headphones"/>
+      </div>
+      <div class="form-group">
+        <label>Category *</label>
+        <select name="category" required>
+          <option value="">Select category…</option>
+          <option>Electronics</option>
+          <option>Fashion</option>
+          <option>Home & Kitchen</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Selling Price (₹) *</label>
+        <input type="number" name="price" required min="1" placeholder="999" id="priceInput" oninput="calcDiscount()"/>
+      </div>
+      <div class="form-group">
+        <label>Original / MRP (₹)</label>
+        <input type="number" name="original_price" min="1" placeholder="1999" id="mrpInput" oninput="calcDiscount()"/>
+        <span id="discLabel" style="font-size:12px;color:var(--success);margin-top:4px;display:block;"></span>
+      </div>
+      <div class="form-group">
+        <label>Stock Quantity *</label>
+        <input type="number" name="stock" required min="0" placeholder="50"/>
+      </div>
+      <div class="form-group">
+        <label>Rating (1–5)</label>
+        <input type="number" name="rating" min="1" max="5" step="0.1" value="4.0"/>
+      </div>
+      <div class="form-group full-width">
+        <label>Description *</label>
+        <textarea name="description" rows="3" required placeholder="Short product description…"></textarea>
+      </div>
+      <div class="form-group full-width">
+        <label>Product Image *</label>
+        <div class="upload-zone" id="uploadZone" onclick="document.getElementById('imgInput').click()">
+          <i class="fa fa-cloud-arrow-up"></i>
+          <p>Click to upload or drag &amp; drop</p>
+          <span>PNG, JPG, JPEG, WEBP — max 5MB</span>
+          <img id="imgPreview" style="display:none;max-height:160px;margin-top:16px;border-radius:10px;object-fit:contain;"/>
+        </div>
+        <input type="file" name="image" id="imgInput" accept="image/*" required
+               onchange="previewImage(this)" style="display:none"/>
+      </div>
+    </div>
+    <button type="submit" class="btn-primary big">
+      <i class="fa fa-plus"></i> Add Product
+    </button>
+  </form>
+</div>
+
+<!-- Products Table -->
+<div class="admin-section">
+  <h2><i class="fa fa-table"></i> All Products ({{ products|length }})</h2>
+  <div style="margin-bottom:16px;">
+    <input type="text" id="adminSearch" placeholder="Search products…" oninput="filterAdminTable(this.value)"
+           style="padding:10px 16px;border:1.5px solid var(--border);border-radius:10px;width:300px;font-size:14px;font-family:var(--font-body);background:var(--surface);color:var(--text);outline:none;"/>
+  </div>
+  <div class="admin-table-wrap">
+    <table class="admin-table" id="productsTable">
+      <thead>
+        <tr>
+          <th>Image</th>
+          <th>Name</th>
+          <th>Category</th>
+          <th>Price</th>
+          <th>MRP</th>
+          <th>Stock</th>
+          <th>Rating</th>
+          <th>Reviews</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for p in products %}
+        <tr>
+          <td><img src="{{ p.image }}" alt="" style="width:52px;height:52px;object-fit:cover;border-radius:8px;" onerror="this.src='https://via.placeholder.com/52'"/></td>
+          <td><a href="/product/{{ p.id }}" style="font-weight:600;">{{ p.name }}</a><br/><small style="color:var(--text-muted);">{{ p.id }}</small></td>
+          <td><span class="cat-tag">{{ p.category }}</span></td>
+          <td style="font-weight:700;">₹{{ p.price }}</td>
+          <td style="color:var(--text-muted);text-decoration:line-through;">₹{{ p.original_price }}</td>
+          <td class="{% if p.stock < 10 %}low-stock{% endif %}">{{ p.stock }}</td>
+          <td>⭐ {{ p.rating }}</td>
+          <td style="color:var(--text-muted);">{{ p.reviews }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Orders Table -->
+{% if orders %}
+<div class="admin-section">
+  <h2><i class="fa fa-receipt"></i> Recent Orders ({{ orders|length }})</h2>
+  <div class="admin-table-wrap">
+    <table class="admin-table">
+      <thead>
+        <tr>
+          <th>Order ID</th>
+          <th>Customer</th>
+          <th>Phone</th>
+          <th>Items</th>
+          <th>Total</th>
+          <th>Payment</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for o in orders|reverse %}
+        <tr>
+          <td><strong>#{{ o.id }}</strong></td>
+          <td>{{ o.name }}</td>
+          <td>{{ o.phone }}</td>
+          <td>{{ o.items|length if o.items else '-' }} items</td>
+          <td style="font-weight:700;color:var(--accent);">₹{{ o.total }}</td>
+          <td>{{ o.payment }}</td>
+          <td><span class="status-badge">{{ o.status }}</span></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% else %}
+<div class="admin-section">
+  <div style="text-align:center;padding:40px;color:var(--text-muted);background:var(--surface);border-radius:var(--radius);border:1px solid var(--border);">
+    <i class="fa fa-receipt" style="font-size:36px;opacity:0.3;margin-bottom:12px;display:block;"></i>
+    <p>No orders yet. Share your store link to start getting orders!</p>
+  </div>
+</div>
+{% endif %}
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function previewImage(input) {
+  const preview = document.getElementById("imgPreview");
+  const zone    = document.getElementById("uploadZone");
+  if (input.files && input.files[0]) {
+    const file = input.files[0];
+    if (file.size > 5 * 1024 * 1024) {
+      showToast('<i class="fa fa-warning"></i> <span>File too large! Max 5MB allowed.</span>');
+      input.value = ""; return;
+    }
+    const reader = new FileReader();
+    reader.onload = e => {
+      preview.src = e.target.result;
+      preview.style.display = "block";
+      zone.style.borderColor = "var(--accent)";
+      zone.querySelector("p").textContent = file.name;
+    };
+    reader.readAsDataURL(file);
+  }
+}
+
+// Drag & Drop
+const zone = document.getElementById("uploadZone");
+zone.addEventListener("dragover",  e => { e.preventDefault(); zone.classList.add("drag-over"); });
+zone.addEventListener("dragleave", () => zone.classList.remove("drag-over"));
+zone.addEventListener("drop", e => {
+  e.preventDefault(); zone.classList.remove("drag-over");
+  const file = e.dataTransfer.files[0];
+  if (file) {
+    const dt = new DataTransfer();
+    dt.items.add(file);
+    document.getElementById("imgInput").files = dt.files;
+    previewImage(document.getElementById("imgInput"));
+  }
+});
+
+// Live discount calculator
+function calcDiscount() {
+  const price = Number(document.getElementById("priceInput").value);
+  const mrp   = Number(document.getElementById("mrpInput").value);
+  const lbl   = document.getElementById("discLabel");
+  if (price && mrp && mrp > price) {
+    const disc = Math.round((mrp - price) / mrp * 100);
+    lbl.textContent = `✓ ${disc}% discount will be shown to customers`;
+  } else { lbl.textContent = ""; }
+}
+
+// Admin product table search
+function filterAdminTable(q) {
+  const rows = document.querySelectorAll("#productsTable tbody tr");
+  q = q.toLowerCase();
+  rows.forEach(row => {
+    row.style.display = row.textContent.toLowerCase().includes(q) ? "" : "none";
+  });
+}
+
+// Export orders as CSV
+function exportOrders() {
+  const rows = document.querySelectorAll(".admin-table:last-of-type tbody tr");
+  if (!rows.length) { showToast('<i class="fa fa-info-circle"></i> <span>No orders to export yet.</span>'); return; }
+  let csv = "Order ID,Customer,Phone,Total,Payment,Status\n";
+  rows.forEach(row => {
+    const cells = row.querySelectorAll("td");
+    csv += Array.from(cells).map(c => `"${c.textContent.trim()}"`).join(",") + "\n";
+  });
+  const blob = new Blob([csv], { type: "text/csv" });
+  const url  = URL.createObjectURL(blob);
+  const a    = document.createElement("a"); a.href = url; a.download = "shopease_orders.csv"; a.click();
+  showToast('<i class="fa fa-download"></i> <span>Orders exported as CSV!</span>');
+}
+</script>
+{% endblock %}

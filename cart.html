@@ -1,0 +1,121 @@
+{% extends "base.html" %}
+{% block title %}Your Cart — ShopEase{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h1>Shopping <span class="accent">Cart</span></h1>
+</div>
+
+<div class="cart-layout">
+  <div class="cart-items" id="cartItems">
+    <div class="empty-cart">
+      <i class="fa fa-cart-shopping"></i>
+      <h3>Your cart is empty</h3>
+      <p style="margin-bottom:20px;">Add some products to get started!</p>
+      <a href="/products" class="btn-primary">Start Shopping <i class="fa fa-arrow-right"></i></a>
+    </div>
+  </div>
+
+  <div class="cart-summary" id="cartSummary" style="display:none">
+    <h3>Order Summary</h3>
+    <div class="summary-row"><span>Subtotal</span><span id="sumSubtotal">₹0</span></div>
+    <div class="summary-row" id="discountRow" style="display:none;color:var(--success);">
+      <span><i class="fa fa-tag"></i> Discount</span><span id="sumDiscount">-₹0</span>
+    </div>
+    <div class="summary-row"><span>Delivery</span><span class="free"><i class="fa fa-check"></i> FREE</span></div>
+    <div class="summary-row total"><span>Total</span><span id="sumTotal">₹0</span></div>
+
+    <!-- Coupon -->
+    <div style="margin:16px 0 0;">
+      <label style="font-size:12px;font-weight:600;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.5px;display:block;margin-bottom:8px;">
+        <i class="fa fa-tag"></i> Have a coupon?
+      </label>
+      <div class="coupon-row">
+        <input type="text" id="couponInput" placeholder="SAVE10, FLAT100, WELCOME" style="text-transform:uppercase;"/>
+        <button onclick="applyCoupon()">Apply</button>
+      </div>
+      <div id="couponMsg" style="font-size:13px;margin-top:6px;"></div>
+      <p style="font-size:11px;color:var(--text-muted);margin-top:4px;">Try: SAVE10 · FLAT100 · WELCOME</p>
+    </div>
+
+    <a href="/checkout" class="btn-primary full" id="checkoutBtn" style="margin-top:20px;">
+      Proceed to Checkout <i class="fa fa-arrow-right"></i>
+    </a>
+    <a href="/products" class="btn-outline dark full">Continue Shopping</a>
+
+    <!-- Trust badges -->
+    <div style="display:flex;justify-content:center;gap:16px;margin-top:20px;padding-top:20px;border-top:1px solid var(--border);">
+      <div style="text-align:center;font-size:11px;color:var(--text-muted);">
+        <i class="fa fa-lock" style="font-size:18px;color:var(--accent3);display:block;margin-bottom:4px;"></i>Secure
+      </div>
+      <div style="text-align:center;font-size:11px;color:var(--text-muted);">
+        <i class="fa fa-shield-halved" style="font-size:18px;color:var(--accent);display:block;margin-bottom:4px;"></i>Protected
+      </div>
+      <div style="text-align:center;font-size:11px;color:var(--text-muted);">
+        <i class="fa fa-rotate-left" style="font-size:18px;color:var(--accent2);display:block;margin-bottom:4px;"></i>7-Day Return
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function renderCart() {
+  const cart    = getCart();
+  const wrap    = document.getElementById("cartItems");
+  const summary = document.getElementById("cartSummary");
+
+  if (!cart.length) {
+    wrap.innerHTML = `<div class="empty-cart">
+      <i class="fa fa-cart-shopping"></i>
+      <h3>Your cart is empty</h3>
+      <p style="margin-bottom:20px;">Add some products to get started!</p>
+      <a href="/products" class="btn-primary">Start Shopping <i class="fa fa-arrow-right"></i></a>
+    </div>`;
+    summary.style.display = "none";
+    return;
+  }
+
+  let subtotal = 0;
+  wrap.innerHTML = cart.map(item => {
+    subtotal += item.price * item.qty;
+    return `<div class="cart-row">
+      <img src="${item.image}" alt="${item.name}" onerror="this.src='https://via.placeholder.com/80'"/>
+      <div class="cart-row-info">
+        <h4>${item.name}</h4>
+        <span>₹${item.price.toLocaleString()} each</span>
+      </div>
+      <div class="qty-ctrl sm">
+        <button onclick="updateCartQty('${item.id}',-1)" aria-label="Decrease">−</button>
+        <span>${item.qty}</span>
+        <button onclick="updateCartQty('${item.id}',1)" aria-label="Increase">+</button>
+      </div>
+      <span class="cart-row-total">₹${(item.price * item.qty).toLocaleString()}</span>
+      <button class="remove-btn" onclick="removeFromCart('${item.id}')" title="Remove" aria-label="Remove item">
+        <i class="fa fa-trash"></i>
+      </button>
+    </div>`;
+  }).join("");
+
+  document.getElementById("sumSubtotal").textContent = "₹" + subtotal.toLocaleString();
+  document.getElementById("sumTotal").textContent     = "₹" + subtotal.toLocaleString();
+  document.getElementById("orderTotal") && (document.getElementById("orderTotal").value = subtotal);
+  summary.style.display = "block";
+}
+
+function updateCartQty(id, d) {
+  let cart = getCart();
+  cart = cart.map(i => i.id === id ? {...i, qty: Math.max(1, i.qty + d)} : i);
+  saveCart(cart); renderCart(); updateBadge();
+}
+function removeFromCart(id) {
+  const cart = getCart();
+  const item = cart.find(i => i.id === id);
+  saveCart(cart.filter(i => i.id !== id));
+  renderCart(); updateBadge();
+  if (item) showToast(`<i class="fa fa-trash"></i> <span><strong>${item.name}</strong> removed from cart</span>`);
+}
+
+renderCart();
+</script>
+{% endblock %}
